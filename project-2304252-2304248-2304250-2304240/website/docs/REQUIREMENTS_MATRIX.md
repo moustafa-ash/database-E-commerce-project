@@ -1,5 +1,19 @@
 # Requirement traceability
 
+## Phase 4A visual evidence
+
+All five [bilingual static previews](DESIGN_PREVIEWS.md) passed the same 20 combined browser scenarios. These are mock interactions only. Phase 3 remains the implementation evidence for the backend. Explicit selection and application to Flask are pending.
+
+| Area | Screens and checks |
+|---|---|
+| C2 | Catalog, mixed-language search, categories, empty state, unavailable kettle, drink and bean detail |
+| C3 | Independent cart lines, quantities, persistence across reload, removal and empty cart |
+| C4 and customer confirmation | Zone fee, promo validation, EGP 309.75 quote, simulated decline and success |
+| A2–A3, A5 and fulfillment | Dashboard status advance, low inventory, reorder and receipt, sales view |
+| Bilingual UI | Both directions at desktop and mobile widths, keyboard checks, local image decoding, accessibility spot checks and linked captures |
+
+Account workflows, full order history, admin CRUD and complete reporting screens belong to the real UI in Phase 4B.
+
 Phases 1 and 2 verify the normalized schema, sample data and native MySQL database behavior. The remaining application, UI, integration and report evidence is assigned to later phases.
 
 ## Phase 3 verified native application acceptance

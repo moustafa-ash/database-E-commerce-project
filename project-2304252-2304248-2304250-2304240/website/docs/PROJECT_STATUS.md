@@ -1,6 +1,10 @@
-# Project status — Phase 3 complete
+# Project status — Phase 4A complete
 
-Date: 2026-12-18. Branch: `phase-1`. Phase 3 complete. Next chat: Phase 4A only, five standalone live bilingual design previews and mandatory user selection.
+Date: 2026-12-18. Branch: `phase-1`. **Awaiting explicit design selection.** Phase 4B has not started.
+
+## Phase 4A verified previews
+
+All five directions are available in the [bilingual gallery](http://127.0.0.1:8001/). The existing Python service on 8000 was left intact. [Preview verification](DESIGN_PREVIEWS.md) includes individual links, ten screenshots, commands, the parallel-load issue and the sequential rerun. Final result was 20 passing browser flows plus 14 passing unit and read-only native catalog checks. Both schemas retained 150 orders. No database reset or Flask change. The user's choice is required before adapting the real site and completing the seeded image set.
 
 ## Phase 3 verified implementation (2026-12-18)
 
