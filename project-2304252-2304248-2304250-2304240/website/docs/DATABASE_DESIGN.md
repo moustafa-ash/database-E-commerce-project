@@ -60,18 +60,25 @@ Unique keys support account login, SKU/code lookups, alternate business identiti
 
 ## Database verification commands (Windows PowerShell)
 
-From the repository root, start the project container:
+Use the existing native MySQL 8.4 installation. The MySQL84 Windows service was observed running and responds on 127.0.0.1:3306. The installed client reports version 8.4.11. If the service stops, start MySQL84 through Windows Services using the existing installation. No additional database server is required.
 
-    Copy-Item project-2304252-2304248-2304250-2304240/website/.env.example project-2304252-2304248-2304250-2304240/website/.env
+From the repository root, configure the setup login path once using the existing authorized MySQL account (the example uses root). The native MySQL tool prompts locally for the existing password. An existing login path can also be supplied via the rebuild script's -LoginPath parameter.
 
-Replace the example root password with a locally chosen random value in .env, if it does not already exist. Start:
+    & 'D:\MySQL\MySQL Server 8.4\bin\mysql_config_editor.exe' set --login-path=finjan-setup --host=127.0.0.1 --port=3306 --user=root --password
+    & 'D:\MySQL\MySQL Server 8.4\bin\mysql.exe' --login-path=finjan-setup --protocol=TCP --host=127.0.0.1 --port=3306 --execute="SELECT VERSION(); SHOW DATABASES LIKE 'finjan%';"
 
-    docker compose --project-directory project-2304252-2304248-2304250-2304240/website up -d --wait
+First build the isolated test schema and run the smoke test:
 
-Fresh isolated development test schema and smoke fixtures:
+    & .\project-2304252-2304248-2304250-2304240\website\scripts\rebuild-db.ps1 -Smoke
+
+Create the empty application schema separately:
+
+    & .\project-2304252-2304248-2304250-2304240\website\scripts\rebuild-db.ps1 -Database finjan
+
+The script finds mysql.exe on PATH or uses the verified D: installation. Override with -MysqlExe, -ServerHost, -Port or -LoginPath when needed. It accepts only finjan_test or finjan. If a named schema already exists, inspect it and confirm it belongs to this project before passing -Reset explicitly. This drops/recreates the selected schema. -Smoke is permitted only with finjan_test. Do not reset an unrelated native database. After confirming ownership, the smoke regression (with repeatable reset) is:
 
     & .\project-2304252-2304248-2304250-2304240\website\scripts\rebuild-db.ps1 -Reset -Smoke
 
-The script only accepts finjan_test or finjan, and -Smoke works only with finjan_test. -Reset explicitly drops/recreates the named schema. To create the empty application schema, run with -Database finjan and no -Reset, only once. For native MySQL create an empty schema with utf8mb4_0900_ai_ci, select it in mysql and use source database_DDL.sql. Do not import DDL into an unrelated schema. Full seed and tests are assigned to Phase 2.
+The application uses its own local credentials later. Configure website/.env using .env.example and native server values, never the earlier container password or port. Phase 2 creates the sample DML and full database tests. No password should be committed or printed.
 
 ERD regeneration: run python website/scripts/generate-erd.py from the submission root, then use Mermaid CLI 12.2.0 to export docs/erd.mmd to docs/erd.svg and docs/erd.png (scale 2). The CLI is a diagram-development tool and is not a runtime dependency.

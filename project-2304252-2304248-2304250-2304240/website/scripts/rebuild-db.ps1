@@ -2,21 +2,40 @@ param(
     [ValidateSet('finjan_test','finjan')]
     [string]$Database = 'finjan_test',
     [switch]$Reset,
-    [switch]$Smoke
+    [switch]$Smoke,
+    [string]$MysqlExe,
+    [string]$ServerHost = '127.0.0.1',
+    [ValidateRange(1,65535)]
+    [int]$Port = 3306,
+    [string]$LoginPath = 'finjan-setup'
 )
 $ErrorActionPreference = 'Stop'
 $OutputEncoding = [System.Text.UTF8Encoding]::new($false)
 $Website = Split-Path -Parent $PSScriptRoot
 $Submission = Split-Path -Parent $Website
 if ($Smoke -and $Database -ne 'finjan_test') { throw 'Smoke fixtures require finjan_test.' }
+if (-not $MysqlExe) {
+    $client = Get-Command mysql.exe -ErrorAction SilentlyContinue
+    if ($client) {
+        $MysqlExe = $client.Source
+    } else {
+        $MysqlExe = 'D:\MySQL\MySQL Server 8.4\bin\mysql.exe'
+    }
+}
+if (-not (Test-Path -LiteralPath $MysqlExe -PathType Leaf)) {
+    throw 'Native mysql.exe not found. Pass -MysqlExe with its absolute path.'
+}
 function Invoke-FinjanMysql {
     param([string]$Sql, [string]$Schema = '')
-    $command = 'export MYSQL_PWD="$MYSQL_ROOT_PASSWORD"; exec mysql --default-character-set=utf8mb4 -uroot --show-warnings'
-    if ($Schema) { $command += " $Schema" }
-    $Sql | docker compose --project-directory $Website exec -T mysql sh -c $command
-    if ($LASTEXITCODE -ne 0) { throw "MySQL command failed (exit $LASTEXITCODE)" }
+    $mysqlArguments = @("--login-path=$LoginPath", '--protocol=TCP', "--host=$ServerHost",
+        "--port=$Port", '--connect-timeout=5', '--default-character-set=utf8mb4', '--show-warnings')
+    if ($Schema) { $mysqlArguments += "--database=$Schema" }
+    $Sql | & $MysqlExe @mysqlArguments
+    if ($LASTEXITCODE -ne 0) {
+        throw "Native MySQL command failed (exit $LASTEXITCODE). Verify server, port, schema and login path '$LoginPath'."
+    }
 }
-$create = "CREATE DATABASE IF NOT EXISTS $Database CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;"
+$create = "CREATE DATABASE $Database CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;"
 if ($Reset) { $create = "DROP DATABASE IF EXISTS $Database; $create" }
 Invoke-FinjanMysql $create
 Invoke-FinjanMysql (Get-Content -Raw -Encoding UTF8 (Join-Path $Submission 'database_DDL.sql')) $Database
