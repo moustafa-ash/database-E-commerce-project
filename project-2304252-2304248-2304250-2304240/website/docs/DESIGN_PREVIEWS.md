@@ -12,6 +12,14 @@ Each folder is a separate static entry point. Serve the **whole design-previews 
 | 4. Bayt Al-Bun · Animated balcony and seaside product shots | [Open](http://127.0.0.1:8001/preview-4/) | [افتح](http://127.0.0.1:8001/preview-4/?lang=ar) | [Desktop](previews/4-en-desktop.jpg) · [Mobile](previews/4-ar-mobile.jpg) · [Brew guide](previews/4-brew-ar.jpg) |
 | 5. Cloud Coffee · Compact sage banner with a category sidebar | [Open](http://127.0.0.1:8001/preview-5/) | [افتح](http://127.0.0.1:8001/preview-5/?lang=ar) | [Desktop](previews/5-en-desktop.jpg) · [Mobile](previews/5-ar-mobile.jpg) |
 
+## Bayt Al-Bun hero comparison, 19 December 2026
+
+The illustrated hero remains the default at [Arabic](http://127.0.0.1:8001/preview-4/?lang=ar) and [English](http://127.0.0.1:8001/preview-4/?lang=en). Its saved baseline is `154b405`. Compare the photo version in [Arabic](http://127.0.0.1:8001/preview-4/?hero=photo&lang=ar) and [English](http://127.0.0.1:8001/preview-4/?hero=photo&lang=en). [Desktop capture](previews/4-photo-ar.jpg) · [Mobile capture](previews/4-photo-en.jpg).
+
+The additional WebP, `images/hero4-photo.webp`, is an OpenAI-generated rendition of the original panorama exported with FFmpeg. It is a fictional view of the bay. Canvas adds moving reflections over the water while SVG animates gulls and steam. Use the scene button to stop or resume movement. Reflections also stop outside the viewport. The slider, menu and product images are shared.
+
+Repeated the PowerShell checks below, plus `node --check design-previews/preview-4/bayt.js`. The browser suite passed 20 original flows plus four hero comparisons (390/1440 × Arabic/English) including changing canvas frames, pause, reduced motion, manual restart and language preservation. The one-off local `node instance/photo-check.cjs` found no horizontal overflow across the same nine widths and no axe violations at 1440. Unit and read-only native checks passed 14 tests in 2.41s on MySQL84 8.4.11. No reset or Flask changes.
+
 ## Bayt Al-Bun revision, 19 December 2026
 
 The [Arabic brewing guide](http://127.0.0.1:8001/preview-4/?lang=ar#brew) has a native slider for one to four cups. The recipe updates on input and retains the value when switching languages. Arabic uses the same font families as the [Mizaj stylesheet](https://mizajcoffee.online/assets/css/mizaj.css?v=18), with local Lalezar 400 headings and Alexandria body text and controls. The illustrated panorama remains unchanged.

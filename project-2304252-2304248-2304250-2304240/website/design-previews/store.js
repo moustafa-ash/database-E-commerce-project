@@ -317,7 +317,9 @@ document.addEventListener('click',event=>{
   if (!button) return
   if (button.id==='language') {
     ar = !ar
-    history.replaceState(null,'',`${location.pathname}?lang=${root.lang==='en'?'ar':'en'}${location.hash}`)
+    const url = new URL(location.href)
+    url.searchParams.set('lang',ar?'ar':'en')
+    history.replaceState(null,'',url)
     render('#language')
     return
   }

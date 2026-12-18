@@ -1,5 +1,7 @@
 # Decisions
 
+- 2026-12-19. Keep the illustrated Preview 4 as the default saved at `154b405`. A separate `?hero=photo` URL offers the same bilingual storefront with a generated photographic balcony. Changing languages preserves the comparison choice. Await explicit approval of the hero before Phase 4B.
+
 - 2026-12-19. Preview 4 keeps the drawn balcony hero. The product shots use photorealistic generated seaside imagery in the same palette. Reuse the local Lalezar 400 and Alexandria variable fonts for the Arabic headings and body respectively, matching Mizaj’s public CSS. Native range input supports RTL, touch and keyboard brewing adjustments.
 
 - Preview 4 revisions stay isolated in the static preview. Preserve the open Alexandria panorama and matching illustrations, reduced-motion and manual controls, recommendations, V60 guide, story, FAQs and contact page if approved. Recommendations are curated because the seeded demo subset has no paired purchases. The contact form is a local preview with no verified external destination. No backend change was requested.

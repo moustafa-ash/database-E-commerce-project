@@ -68,6 +68,10 @@ footer{flex-wrap:wrap}
   62%,86%{transform:scaleY(-.54)}
 }
 .paused .tide *{animation-play-state:paused}
+.photographic canvas{position:absolute;left:0;top:calc(429 / 778 * 100%);width:calc(1410 / 2021 * 100%);height:calc(270 / 778 * 100%);filter:blur(.45px)}
+.photographic .gull{fill:#333b41;filter:blur(.75px)}
+.photographic .steam{stroke:white;stroke-width:11;filter:blur(7px)}
+.photographic .steam path+path{stroke-width:8}
 #picks,.related{width:var(--frame);margin:0 auto;padding-top:clamp(1.65rem,3vw,3rem)}
 #picks:focus{outline:none}
 .pick-bar,.controls{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -189,6 +193,8 @@ textarea{resize:vertical}
   .seascape{inset:auto 0 0 auto;width:194%;aspect-ratio:2021/778;mask-image:linear-gradient(transparent,#000 27%)}
   [dir=rtl] .seascape{inset:auto auto 0 0}
   .balcony{background:linear-gradient(#ffebc1,#ffdfa1)}
+  .balcony.photographic{background:linear-gradient(155deg,#fff2d6,#ffd9b2 29%,#9ec6dc 58%)}
+  .photographic .seascape{mask-image:linear-gradient(transparent,#000 29%)}
   .invitation{top:1.3rem;inset-inline:3%;text-align:center;transform:none}
   .invitation h1{font-size:clamp(2rem,10.3vw,3.2rem)}
   .invitation h1:lang(ar){font-size:clamp(2.35rem,11vw,3.4rem)}

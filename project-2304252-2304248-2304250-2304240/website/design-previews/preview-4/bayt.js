@@ -120,13 +120,62 @@ function water() {
   }).join('')
 }
 
+const photo = new URLSearchParams(location.search).get('hero')==='photo'
+
+// Project small wave crests onto the water between the horizon and the rail.
+// The two interfering swells turn individual crests towards the sun in sequence.
+function sunlitWater(canvas) {
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return
+  const crests = []
+  for (let i=0;i<4200;i++) {
+    const x = Math.random()*1410, y = Math.random()*270
+    if (y>295-.14*x || y>222-.066*x || (x<222 && y>120)) continue
+    if (y<78 && ((x>965 && x<1040) || (x>1124 && x<1208))) continue
+    const depth = .35+y/155
+    const sun = Math.exp(-(((x-345)/(128+y*.4))**2))
+    const width = depth*(2+Math.random()*9)
+    crests.push({x,y,depth,sun,width,phase:Math.random()*6.28})
+  }
+  let frame, last, time=0, visible=false, playing=false
+  function draw(now) {
+    frame = requestAnimationFrame(draw)
+    if (now-last<32) return
+    time += Math.min(50,now-last || 0)/1000
+    last = now
+    ctx.clearRect(0,0,canvas.width,canvas.height)
+    for (const {x,y,depth,sun,width,phase} of crests) {
+      const swell = Math.sin(.024*x+.22*y-2.7*time)
+      const ripple = Math.cos(.07*x-.37*y+4*time+phase)
+      const light = .55*swell+.45*ripple
+      if (Math.abs(light)<.45) continue
+      ctx.fillStyle = light<0?'#063c50':sun>.24?'#fff6d3':'#dafbff'
+      ctx.globalAlpha = light<0 ? .28*light*light : (.4+.6*sun)*light**4
+      ctx.beginPath()
+      ctx.ellipse(x+depth*ripple*3,y+depth*swell,width,depth*(.5+sun),.04*ripple,0,Math.PI*2)
+      ctx.fill()
+    }
+  }
+  function sync() {
+    cancelAnimationFrame(frame)
+    if (visible && playing) frame = requestAnimationFrame(draw)
+  }
+  const observer = new IntersectionObserver(([entry])=>{visible=entry.isIntersecting; sync()})
+  observer.observe(canvas)
+  return {
+    play(enabled) { playing=enabled; sync() },
+    destroy() { observer.disconnect(); cancelAnimationFrame(frame) }
+  }
+}
+
 function balcony(t,btn) {
   const flock = [[19,0,1],[24,84,.66],[22,30,.78],[29,112,.49]]
-  return `<section class="balcony">
+  return `<section class="balcony${photo?' photographic':''}">
     <div class="seascape" aria-hidden="true">
-      <img src="../images/hero4.webp" alt="" fetchpriority="high">
+      <img src="../images/hero4${photo?'-photo':''}.webp" alt="" fetchpriority="high">
+      ${photo?'<canvas width="1410" height="270"></canvas>':''}
       <svg viewBox="0 0 2021 778" class="tide">
-        ${water()}
+        ${photo?'':water()}
         <g class="steam"><path d="M1520 478q20-27-3-52t4-61"/><path d="M1550 484q20-27-3-52t4-62"/></g>
         ${flock.map(([seconds,y,size],i)=>`<g class="flight" style="animation-duration:${seconds}s;animation-delay:-${seconds*(.38+i*.057)}s">
           <g transform="translate(0,${y}) scale(${size})" class="gull">
@@ -148,6 +197,7 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)')
 let paused = reduce.matches
 let stopped = reduce.matches
 let timer
+let reflections
 function toggleIcon(toggle,off,name) {
   toggle.setAttribute('aria-label',name)
   toggle.title = name
@@ -156,14 +206,18 @@ function toggleIcon(toggle,off,name) {
 
 function stop() {
   clearInterval(timer)
+  reflections?.destroy()
+  reflections = null
   reduce.onchange = null
 }
 function start(t,ar) {
   const scene = document.querySelector('#motion')
+  if (photo) reflections = sunlitWater(document.querySelector('.seascape canvas'))
   const rotate = document.querySelector('#rotate')
   const slides = document.querySelector('.slides')
   function update() {
     document.querySelector('.balcony').classList.toggle('paused',paused)
+    reflections?.play(!paused)
     toggleIcon(scene,paused,paused?t('Play seaside animation','شغّل حركة البحر'):t('Pause seaside animation','أوقف حركة البحر'))
     toggleIcon(rotate,stopped,stopped?t('Play slideshow','تشغيل العرض'):t('Pause slideshow','إيقاف العرض'))
   }

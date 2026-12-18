@@ -6,6 +6,8 @@ The [revised preview](http://127.0.0.1:8001/preview-4/) pairs the animated illus
 
 ## Phase 4A verified previews
 
+Compare the [photographic hero](http://127.0.0.1:8001/preview-4/?hero=photo&lang=ar) with the [saved illustrated hero](http://127.0.0.1:8001/preview-4/?lang=ar). The two versions share the same menu, products, navigation and brew guide.
+
 All five directions are available in the [bilingual gallery](http://127.0.0.1:8001/). The existing Python service on 8000 was left intact. [Preview verification](DESIGN_PREVIEWS.md) includes individual links, ten screenshots, commands, the parallel-load issue and the sequential rerun. Final result was 20 passing browser flows plus 14 passing unit and read-only native catalog checks. Both schemas retained 150 orders. No database reset or Flask change. The user's choice is required before adapting the real site and completing the seeded image set.
 
 ## Phase 3 verified implementation (2026-12-18)

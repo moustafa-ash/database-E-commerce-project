@@ -113,6 +113,7 @@ async function verify(browser, width, ar) {
     await page.keyboard.press('Enter')
     await check(n===4?'.balcony':'.hero')
     if (n===4) {
+      assert.equal(await page.locator('.seascape img').getAttribute('src'),'../images/hero4.webp')
       await click('#motion')
       await check('.balcony.paused')
       await page.emulateMedia({reducedMotion:'reduce'})
@@ -171,6 +172,28 @@ async function verify(browser, width, ar) {
     await check('.empty')
     console.log('PASS',n,width,ar?'ar':'en')
   }
+  await visit('preview-4/?hero=photo')
+  await check('.photographic canvas')
+  assert.equal(await page.locator('.seascape img').getAttribute('src'),'../images/hero4-photo.webp')
+  const moving = () => page.evaluate(async()=>{
+    const water = document.querySelector('.seascape canvas')
+    const before = water.toDataURL()
+    await new Promise(resolve=>setTimeout(resolve,200))
+    return water.toDataURL()!==before
+  })
+  assert.ok(await moving())
+  await click('#motion')
+  assert.equal(await moving(),false)
+  await click('#language')
+  assert.equal(new URL(page.url()).searchParams.get('hero'),'photo')
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await page.reload()
+  await page.waitForSelector('.photographic.paused')
+  assert.equal(await moving(),false)
+  await click('#motion')
+  assert.ok(await moving())
+  assert.deepEqual(errors,[])
+  console.log('PASS photo hero',width,ar?'ar':'en')
   await page.close()
 }
 
