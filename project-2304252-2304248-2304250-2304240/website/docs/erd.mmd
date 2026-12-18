@@ -1,0 +1,285 @@
+erDiagram
+    direction LR
+    USERS ||--o| CUSTOMER_PROFILES : user_id
+    CUSTOMER_PROFILES ||--o{ ADDRESSES : customer_id
+    DELIVERY_ZONES ||--o{ ADDRESSES : zone_id
+    CATEGORIES ||--o{ PRODUCTS : category_id
+    PRODUCTS ||--o{ PRODUCT_VARIANTS : product_id
+    PRODUCTS ||--o{ OPTION_GROUPS : product_id
+    OPTION_GROUPS ||--o{ PRODUCT_OPTIONS : group_id
+    SUPPLIERS ||--o{ INVENTORY_ITEMS : supplier_id
+    INVENTORY_ITEMS ||--|| STOCK : inventory_item_id
+    PRODUCT_VARIANTS ||--o{ RECIPE_ITEMS : variant_id
+    INVENTORY_ITEMS ||--o{ RECIPE_ITEMS : inventory_item_id
+    PRODUCT_VARIANTS ||--o{ OPTION_RECIPE_ITEMS : variant_id
+    PRODUCT_OPTIONS ||--o{ OPTION_RECIPE_ITEMS : option_id
+    INVENTORY_ITEMS ||--o{ OPTION_RECIPE_ITEMS : inventory_item_id
+    SUPPLIERS ||--o{ SUPPLIER_ORDERS : supplier_id
+    INVENTORY_ITEMS ||--o{ SUPPLIER_ORDERS : inventory_item_id
+    USERS ||--o{ SUPPLIER_ORDERS : created_by
+    CUSTOMER_PROFILES ||--|| CARTS : customer_id
+    CARTS ||--o{ CART_ITEMS : cart_id
+    PRODUCT_VARIANTS ||--o{ CART_ITEMS : variant_id
+    CART_ITEMS ||--o{ CART_ITEM_OPTIONS : cart_item_id
+    PRODUCT_OPTIONS ||--o{ CART_ITEM_OPTIONS : option_id
+    CUSTOMER_PROFILES ||--o{ ORDERS : customer_id
+    DELIVERY_ZONES ||--o{ ORDERS : zone_id
+    ORDERS ||--o{ ORDER_ITEMS : order_id
+    PRODUCT_VARIANTS ||--o{ ORDER_ITEMS : variant_id
+    ORDER_ITEMS ||--o{ ORDER_ITEM_OPTIONS : order_item_id
+    PRODUCT_OPTIONS ||--o{ ORDER_ITEM_OPTIONS : option_id
+    ORDERS ||--|| PAYMENTS : order_id
+    ORDERS ||--o| PROMO_REDEMPTIONS : order_id
+    PROMO_CODES ||--o{ PROMO_REDEMPTIONS : promo_id
+    INVENTORY_ITEMS ||--o{ STOCK_MOVEMENTS : inventory_item_id
+    ORDERS o|--o{ STOCK_MOVEMENTS : order_id
+    SUPPLIER_ORDERS o|--o| STOCK_MOVEMENTS : supplier_order_id
+    USERS ||--o{ STOCK_MOVEMENTS : actor_id
+    USERS o|--o{ AUDIT_LOG : actor_id
+    USERS {
+        bigint user_id PK
+        varchar email UK
+        varchar password_hash
+        enum role
+        enum preferred_locale
+        boolean is_active
+        int failed_logins
+        datetime locked_until
+        int session_version
+        datetime created_at
+        datetime updated_at
+    }
+    CUSTOMER_PROFILES {
+        bigint user_id PK,FK
+        varchar first_name
+        varchar last_name
+        varchar phone
+        datetime created_at
+        datetime updated_at
+    }
+    DELIVERY_ZONES {
+        bigint zone_id PK
+        varchar name_en UK
+        varchar name_ar UK
+        decimal fee
+        smallint min_minutes
+        smallint max_minutes
+        boolean is_active
+        datetime created_at
+        datetime updated_at
+    }
+    ADDRESSES {
+        bigint address_id PK
+        bigint customer_id FK
+        bigint zone_id FK
+        varchar street
+        varchar building
+        varchar apartment
+        varchar instructions
+        datetime created_at
+        datetime updated_at
+    }
+    CATEGORIES {
+        bigint category_id PK
+        varchar name_en UK
+        varchar name_ar UK
+        varchar image_path
+        datetime created_at
+        datetime updated_at
+    }
+    PRODUCTS {
+        bigint product_id PK
+        bigint category_id FK
+        varchar name_en
+        varchar name_ar
+        text description_en
+        text description_ar
+        varchar image_path
+        enum product_type
+        boolean is_active
+        datetime created_at
+        datetime updated_at
+    }
+    PRODUCT_VARIANTS {
+        bigint variant_id PK
+        bigint product_id FK
+        varchar sku UK
+        varchar label_en
+        varchar label_ar
+        decimal price
+        boolean is_active
+        datetime created_at
+        datetime updated_at
+    }
+    OPTION_GROUPS {
+        bigint group_id PK
+        bigint product_id FK
+        varchar name_en
+        varchar name_ar
+        boolean is_required
+        datetime created_at
+        datetime updated_at
+    }
+    PRODUCT_OPTIONS {
+        bigint option_id PK
+        bigint group_id FK
+        varchar name_en
+        varchar name_ar
+        decimal price_delta
+        boolean is_default
+        boolean is_active
+        bigint default_group UK
+        datetime created_at
+        datetime updated_at
+    }
+    SUPPLIERS {
+        bigint supplier_id PK
+        varchar name
+        varchar email UK
+        varchar phone
+        boolean is_active
+        datetime created_at
+        datetime updated_at
+    }
+    INVENTORY_ITEMS {
+        bigint inventory_item_id PK
+        bigint supplier_id FK
+        varchar name_en UK
+        varchar name_ar UK
+        enum unit
+        enum item_type
+        datetime created_at
+        datetime updated_at
+    }
+    STOCK {
+        bigint inventory_item_id PK,FK
+        decimal quantity
+        decimal reorder_threshold
+        datetime updated_at
+    }
+    RECIPE_ITEMS {
+        bigint variant_id PK,FK
+        bigint inventory_item_id PK,FK
+        decimal required_quantity
+    }
+    OPTION_RECIPE_ITEMS {
+        bigint variant_id PK,FK
+        bigint option_id PK,FK
+        bigint inventory_item_id PK,FK
+        decimal required_quantity
+    }
+    SUPPLIER_ORDERS {
+        bigint supplier_order_id PK
+        bigint supplier_id FK
+        bigint inventory_item_id FK
+        decimal quantity
+        enum status
+        bigint created_by FK
+        datetime received_at
+        bigint pending_item UK
+        datetime created_at
+        datetime updated_at
+    }
+    CARTS {
+        bigint cart_id PK
+        bigint customer_id UK,FK
+        bigint version
+        datetime updated_at
+    }
+    CART_ITEMS {
+        bigint cart_item_id PK
+        bigint cart_id FK
+        bigint variant_id FK
+        smallint quantity
+        varchar notes
+    }
+    CART_ITEM_OPTIONS {
+        bigint cart_item_id PK,FK
+        bigint option_id PK,FK
+    }
+    ORDERS {
+        bigint order_id PK
+        bigint customer_id FK
+        bigint zone_id FK
+        varchar zone_name_en
+        varchar zone_name_ar
+        decimal delivery_fee
+        varchar street
+        varchar building
+        varchar apartment
+        varchar phone
+        varchar instructions
+        char checkout_token UK
+        enum status
+        datetime placed_at
+        datetime updated_at
+    }
+    ORDER_ITEMS {
+        bigint order_item_id PK
+        bigint order_id FK
+        bigint variant_id FK
+        smallint quantity
+        decimal unit_price
+        varchar product_name_en
+        varchar product_name_ar
+        varchar variant_name_en
+        varchar variant_name_ar
+        varchar notes
+    }
+    ORDER_ITEM_OPTIONS {
+        bigint order_item_id PK,FK
+        bigint option_id PK,FK
+        varchar name_en
+        varchar name_ar
+        decimal price_delta
+    }
+    PAYMENTS {
+        bigint payment_id PK
+        bigint order_id UK,FK
+        decimal amount
+        char reference UK
+        enum status
+        datetime paid_at
+        datetime refunded_at
+    }
+    PROMO_CODES {
+        bigint promo_id PK
+        varchar code UK
+        enum discount_type
+        decimal discount_value
+        decimal minimum_amount
+        int usage_limit
+        int per_user_limit
+        datetime valid_from
+        datetime valid_until
+        boolean is_active
+        datetime created_at
+        datetime updated_at
+    }
+    PROMO_REDEMPTIONS {
+        bigint order_id PK,FK
+        bigint promo_id FK
+        decimal discount_amount
+        datetime redeemed_at
+    }
+    STOCK_MOVEMENTS {
+        bigint movement_id PK
+        bigint inventory_item_id FK
+        decimal quantity_change
+        enum movement_type
+        bigint order_id FK
+        bigint supplier_order_id FK
+        bigint actor_id FK
+        varchar reason
+        datetime created_at
+    }
+    AUDIT_LOG {
+        bigint audit_id PK
+        bigint actor_id FK
+        varchar action
+        varchar entity_type
+        bigint entity_id
+        json old_values
+        json new_values
+        datetime created_at
+    }

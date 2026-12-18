@@ -1,0 +1,14 @@
+DB Project Fall2026.pdf
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+node_modules/
+.diagram-tools/
+*.log
+website/instance/
