@@ -9,8 +9,25 @@ Each folder is a separate static entry point. Serve the **whole design-previews 
 | 1. The Roastery · Warm editorial split and latte photograph | [Open](http://127.0.0.1:8001/preview-1/) | [افتح](http://127.0.0.1:8001/preview-1/?lang=ar) | [Desktop](previews/1-en-desktop.jpg) · [Mobile](previews/1-ar-mobile.jpg) |
 | 2. Midnight Brew · Copper and black cold brew feature | [Open](http://127.0.0.1:8001/preview-2/) | [افتح](http://127.0.0.1:8001/preview-2/?lang=ar) | [Desktop](previews/2-en-desktop.jpg) · [Mobile](previews/2-ar-mobile.jpg) |
 | 3. Daily Dose · Yellow mascot, chunky blue type and orange buttons | [Open](http://127.0.0.1:8001/preview-3/) | [افتح](http://127.0.0.1:8001/preview-3/?lang=ar) | [Desktop](previews/3-en-desktop.jpg) · [Mobile](previews/3-ar-mobile.jpg) |
-| 4. Bayt Al-Bun · Olive arch, waterfront print and café menu rows | [Open](http://127.0.0.1:8001/preview-4/) | [افتح](http://127.0.0.1:8001/preview-4/?lang=ar) | [Desktop](previews/4-en-desktop.jpg) · [Mobile](previews/4-ar-mobile.jpg) |
+| 4. Bayt Al-Bun · Animated Alexandrian balcony, illustrated picks and menu | [Open](http://127.0.0.1:8001/preview-4/) | [افتح](http://127.0.0.1:8001/preview-4/?lang=ar) | [Desktop](previews/4-en-desktop.jpg) · [Mobile](previews/4-ar-mobile.jpg) |
 | 5. Cloud Coffee · Compact sage banner with a category sidebar | [Open](http://127.0.0.1:8001/preview-5/) | [افتح](http://127.0.0.1:8001/preview-5/?lang=ar) | [Desktop](previews/5-en-desktop.jpg) · [Mobile](previews/5-ar-mobile.jpg) |
+
+## Bayt Al-Bun revision, 18 December 2026
+
+The user preferred Preview 4 and requested changes before Flask integration. The open balcony illustration replaces the green frame. Motion controls pause the illustrated gulls, water highlights and steam independently of the popular picks slideshow. Both start paused with reduced motion. Swipe or use the round arrow controls, browse the full preview menu below, and open [House Espresso](http://127.0.0.1:8001/preview-4/#product/17) to try the rounded choices and suggested products.
+
+The [Mizaj reference](https://mizajcoffee.online/) informed navigation only. Try [Brew guide](http://127.0.0.1:8001/preview-4/#brew) for a V60 calculator, [Our story](http://127.0.0.1:8001/preview-4/#story), [FAQs](http://127.0.0.1:8001/preview-4/#faq) with delivery zones and [Contact](http://127.0.0.1:8001/preview-4/#contact) for local message preview. No external contact channel is configured. The story and recipe are original demo copy.
+
+On the seeded database the first four available featured products each sold three units. The four remaining available products each sold two. No pair from this subset shared a paid order, so the suggestions are curated and do not claim purchase frequency. Checked with the same native login and read-only client as below using:
+
+```sql
+SELECT product_id,units_sold FROM v_best_sellers WHERE product_id IN (9,2,33,50,17,25,41,12) ORDER BY units_sold DESC;
+WITH paired_items AS (SELECT DISTINCT l.order_id, v.product_id FROM order_items l JOIN product_variants v USING(variant_id) JOIN v_successful_sales s USING(order_id) WHERE v.product_id IN (9,2,33,50,17,25,41,12)) SELECT a.product_id,b.product_id,COUNT(*) FROM paired_items a JOIN paired_items b ON a.order_id=b.order_id AND a.product_id<b.product_id GROUP BY a.product_id,b.product_id;
+```
+
+Re-ran the PowerShell verification below. The expanded `node tests/previews.cjs` passed all 20 design, viewport and language runs, including slide controls, recommendations, all four new pages, a three-cup calculation and escaped message preview. The unit and native catalog selection passed 14 tests in 3.19s. Both schemas retained 150 orders. No resets or Flask edits.
+
+Additional one-off Chrome checks from website with the same NODE_PATH used `node instance/bay-check.cjs` (seven screens × two languages × nine widths from 320 to 1440 including 1049×901, no document overflow, no axe-core WCAG 2.0/2.1 A/AA violations reported at 1440) and `node instance/bay-motion.cjs` (changing wave, steam and flight transforms, slide autoplay and scene pause confirmed in both languages). Reviewed the captures and updated only Preview 4 evidence after the title entrance. The inspection helpers are local only.
 
 ## What to try
 
@@ -54,7 +71,7 @@ Get-Service MySQL84
 
 ## Local asset sources
 
-The 14 WebP files are original generated preview artwork using OpenAI image generation on 18 December 2026. The three source sheets contained two photographic banners, a café illustration and photo set, and nine product stills. FFmpeg extracted the individual tiles as WebP. They illustrate the demo menu and are not photographs of a real store. The cup favicon and interface line icons were authored for this project.
+The 23 WebP files are original preview artwork generated with OpenAI image generation on 18 December 2026. The original three sheets contained photographic banners, illustrations and nine product stills. For the revision the original Alexandria print guided a new panoramic cover and nine illustrated products under `images/bayt/`. FFmpeg exported the individual WebPs. The cup favicon, interface line icons and animated SVG layers were authored for this project.
 
 Local WOFF2 files came from the Fontsource npm packages. Each is distributed under SIL OFL 1.1 with the corresponding copyright and license text in [fonts](../design-previews/fonts/).
 

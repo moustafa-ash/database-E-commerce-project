@@ -2,6 +2,7 @@ import {directions, categories, products, options, zones} from './catalog.js'
 
 const root = document.documentElement
 const design = Number(root.dataset.design)
+const bayt = design===4 ? await import('./preview-4/bayt.js') : null
 const key = `finjan-preview-${design}`
 const $ = selector => document.querySelector(selector)
 const product = id => products.find(p => p.id === id)
@@ -23,9 +24,9 @@ const paths = {
   check:'M4 12l5 5L21 5'
 }
 const icon = name => `<svg aria-hidden="true" class="${name}" viewBox="0 0 24 24"><path d="${paths[name]}"/></svg>`
-const picture = id => `<img src="${design?'../':''}images/${id}.webp" alt="">`
+const picture = id => `<img src="${design?'../':''}images/${bayt?'bayt/':''}${id}.webp" alt="">`
 const btn = (url, text) => `<a class="primary" href="#${url}">${text} ${icon('arrow')}</a>`
-const brand = () => `<a class="brand" href="#home">${icon(['cup','cup','moon','sun','cup','cloud'][design])}${t('Finjan','فنجان')}</a>`
+const brand = () => `<a class="brand" href="#home">${icon(['cup','cup','moon','sun','cup','cloud'][design])}${t('Finjan','فنجان')}${bayt?`<small lang="${t('ar','en')}">${t('بيت البن','Bayt Al-Bun')}</small>`:''}</a>`
 const language = () => `<button id="language" lang="${t('ar','en')}">${icon('globe')}${t('العربية','English')}</button>`
 
 function indexPage() {
@@ -59,11 +60,13 @@ let category = 0, search = '', draft, confirmation
 let delivery = {zone:0, promo:'', payment:'approve'}
 const nav = () => `<header><div class="bar">${brand()}
   <nav><a href="#menu">${t('Menu','القائمة')}</a><a href="#beans">${t('Coffee beans','حبوب القهوة')}</a>
+  ${bayt?bayt.links(t):''}
   <a href="#admin">${t('Admin','الإدارة')}</a></nav>
   <div class="actions">${language()}<a class="bag-link" href="#cart">${icon('bag')}<span>${t('Cart','السلة')}</span> ${cart.reduce((n,l)=>n+l.qty,0)}</a></div>
   </div></header>`
 
 function hero() {
+  if (bayt) return bayt.balcony(t,btn)
   const [headline,copy,feature] = [null,
     [t('Coffee, made<br><em>to linger over.</em>','قهوة تستاهل<br><em>تاخد وقتك معاها.</em>'),
       t('A cappuccino for now, a bag of house blend for tomorrow. Delivered across Alexandria.','كابتشينو دلوقتي، وكيس من خلطة الدار لبكرة. بنوصّل في إسكندرية.'),2],
@@ -71,36 +74,40 @@ function hero() {
       t('Slow-steeped coffee, poured over ice.','قهوة منقوعة على مهل، نقدّمها على الثلج.'),12],
     [t('A little extra<br><em>in your step!</em>','يلا نفوق<br><em>مع فنجان!</em>'),
       t('Pick your milk, add a shot and get your iced latte on its way.','اختار الحليب وزوّد جرعة إسبريسو، واللاتيه المثلج في الطريق.'),9],
-    [t('Coffee by <br>the sea','قهوة على البحر'),
-      t('From our coffeehouse in Alexandria to your doorstep.','من بيت البن في إسكندرية لحد باب بيتك.'),33],
+    null,
     [t('A quiet coffee break','وقت هادي للقهوة'),
       t('Choose your cup, milk and sweetness.','اختار حجم فنجانك والحليب وكمية السكر.'),2]
   ][design]
   const order = btn(`product/${feature}`,`${local(product(feature).name)} · ${money(product(feature).price)}`)
   const explore = btn('menu', t('Explore menu','تصفّح القائمة'))
   return `<section class="hero"><div class="art">${picture('hero'+design)}</div>
-    <div class="copy">${design===4?`<div class="script" lang="${ar?'en':'ar'}">${t('بيت البن','Bayt Al-Bun')}</div>`:''}
+    <div class="copy">
     <h1>${headline}</h1><p>${copy}</p>${[2,5].includes(design)?order:explore}
     ${design===1?`<a class="beans" href="#beans">${t('Shop beans','تسوّق البن')}</a>`:''}
     </div></section>`
 }
 
 function menu() {
-  return `<section id="menu" tabindex="-1"><div class="menu-top">
-    <h2>${[null,t('Our menu','قائمتنا'),t('The collection','تشكيلة فنجان'),t('Take your pick!','اختار على مزاجك!'),t('Coffeehouse menu','منيو بيت البن'),t('Shop coffee','تسوّق القهوة')][design]}</h2>
+  const title = [null,t('Our menu','قائمتنا'),t('The collection','تشكيلة فنجان'),t('Take your pick!','اختار على مزاجك!'),null,t('Shop coffee','تسوّق القهوة')][design]
+  return `${bayt?bayt.picks(t,icon,card):''}<section id="menu" aria-label="${t('Menu','القائمة')}" tabindex="-1"><div class="menu-top">
+    ${title?`<h2>${title}</h2>`:''}
     <label class="searchbox">${icon('search')}<input type="search" aria-label="${t('Search','بحث')}" placeholder="${t('Search the menu','ابحث في القائمة')}"></label>
     </div><div class="shelf"><div class="filters">${categories.map((c,i)=>`<button data-filter="${i}" aria-pressed="${i===category}">${local(c)}</button>`).join('')}</div>
     <div id="results" aria-live="polite"></div></div></section>`
 }
 
+function card(id, style='item') {
+  const p = product(id)
+  return `<a href="#product/${p.id}" class="${style}">
+      <div class="photo">${picture(p.id)}</div>
+      <div class="caption"><h3>${local(p.name)}</h3><span>${p.id===64?t('Unavailable','غير متاح'):money(p.price)}</span></div>
+      ${p.id===64?'':icon('plus')}</a>`
+}
+
 function results() {
   const fold = s => s.normalize('NFD').replace(/\p{Mark}/gu,'').toLowerCase()
   const matches = products.filter(p=>(!category || p.category===category) && fold(p.name.join(' ')).includes(fold(search.trim())))
-  $('#results').innerHTML = matches.map(p=>`
-    <a href="#product/${p.id}" class="item">
-      <div class="photo">${picture(p.id)}</div>
-      <div class="caption"><h3>${local(p.name)}</h3><span>${p.id===64?t('Unavailable','غير متاح'):money(p.price)}</span></div>
-      ${p.id===64?'':icon('plus')}</a>`).join('') ||
+  $('#results').innerHTML = matches.map(p=>card(p.id)).join('') ||
     `<div class="empty"><h3>${t('No matching products','لا توجد منتجات مطابقة')}</h3><button class="line" data-filter="0">${t('Clear filters','مسح الفلاتر')}</button></div>`
 }
 
@@ -115,7 +122,7 @@ function detail() {
         <input type="radio" name="group${i}" value="${j+1}" ${draft.choices[i]===j+1?'checked':''}>
         <span>${local(x)} ${x[2]?`<bdi dir="ltr">+${x[2]}</bdi>`:''}</span></label>`).join('')}</div></fieldset>`).join('')}
     <button class="primary">${t('Add to cart','أضف للسلة')} <output>${money(cost(draft))}</output> ${icon('plus')}</button>`}
-    </form></div>`
+    </form></div>${bayt?bayt.pairings(t,p.id,card):''}`
 }
 
 function cartPage() {
@@ -215,6 +222,7 @@ function dashboard() {
 }
 
 function render(focus) {
+  bayt?.stop()
   root.lang = t('en','ar')
   root.dir = t('ltr','rtl')
   const page = location.hash.slice(1)
@@ -226,19 +234,22 @@ function render(focus) {
     else if (page === 'admin') content = dashboard()
     else if (page === 'placed' && confirmation) content = receipt()
     else if (page.startsWith('product/') && draft) content = detail()
+    else if (bayt) content = bayt.info(page,t,btn,picture,zones,money)
     document.body.innerHTML = `${nav()}<main class="${content?'inner':'home'}">
       ${storageError?`<p role="alert">${t('Storage unavailable. Your cart may be lost on reload.','التخزين غير متاح. قد تُفقد السلة عند إعادة التحميل.')}</p>`:''}
       ${content || hero()+menu()}</main>
       <footer><span>${icon('pin')}${t('Alexandria, Egypt','الإسكندرية، مصر')}</span>
-      <a href="../${ar?'?lang=ar':''}">${t('All previews','كل المعاينات')}</a></footer>`
+      ${bayt?bayt.links(t):''}<a href="../${ar?'?lang=ar':''}">${t('All previews','كل المعاينات')}</a></footer>`
     if ($('#menu')) {
       $('input[type=search]').value = search
       results()
+      bayt?.start(t,ar)
     }
     if ($('#checkout')) {
       $('[name=promo]').value = delivery.promo
       updateTotal()
     }
+    if (bayt && content) bayt.setupInfo(t)
   }
   document.title = `${$('h1').innerText.replace(/\n/g,' ')} | ${t('Finjan','فنجان')}`
   const target = $(focus || 'main') || $('main')
@@ -250,13 +261,13 @@ function navigate() {
   const hash = location.hash
   const p = hash.startsWith('#product/') && product(Number(hash.slice(9)))
   draft = p ? {id:p.id,qty:1,choices:options(p).map(()=>1)} : null
-  if (hash==='#beans' || hash==='#home' || !hash) {
+  if (hash==='#beans' || hash==='#home' || hash==='#picks' || !hash) {
     category = hash==='#beans'?5:0
     search = ''
   }
-  const jump = design && ['#menu','#beans'].includes(hash)
-  render(jump?'#menu':'main')
-  if (jump) $('#menu').scrollIntoView()
+  const jump = bayt && hash==='#picks'?'#picks':design && ['#menu','#beans'].includes(hash)?'#menu':null
+  render(jump || 'main')
+  if (jump) $(jump).scrollIntoView()
   else scrollTo(0,0)
 }
 window.addEventListener('hashchange',navigate)

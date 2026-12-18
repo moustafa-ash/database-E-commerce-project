@@ -2,6 +2,8 @@
 
 ## Phase 4A visual evidence
 
+The [Preview 4 revision](DESIGN_PREVIEWS.md) extends C2 browsing with featured slides, a full searchable preview grid and product recommendations. It adds bilingual informational pages, rounded product choices and pausable animation. The preview smoke suite covers the added navigation, arithmetic, reduced motion and contact preview. These additions are design feedback, separate from academic requirements.
+
 All five [bilingual static previews](DESIGN_PREVIEWS.md) passed the same 20 combined browser scenarios. These are mock interactions only. Phase 3 remains the implementation evidence for the backend. Explicit selection and application to Flask are pending.
 
 | Area | Screens and checks |
