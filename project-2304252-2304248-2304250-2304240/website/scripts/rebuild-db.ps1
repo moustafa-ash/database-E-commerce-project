@@ -3,6 +3,7 @@ param(
     [string]$Database = 'finjan_test',
     [switch]$Reset,
     [switch]$Smoke,
+    [switch]$Seed,
     [string]$MysqlExe,
     [string]$ServerHost = '127.0.0.1',
     [ValidateRange(1,65535)]
@@ -14,6 +15,12 @@ $OutputEncoding = [System.Text.UTF8Encoding]::new($false)
 $Website = Split-Path -Parent $PSScriptRoot
 $Submission = Split-Path -Parent $Website
 if ($Smoke -and $Database -ne 'finjan_test') { throw 'Smoke fixtures require finjan_test.' }
+if ($Smoke -and $Seed) { throw 'Smoke and demo seed fixtures require separate clean builds.' }
+if ($Seed -and -not $PSBoundParameters.ContainsKey('Database')) { throw 'Select -Database finjan or finjan_test explicitly when loading demo data.' }
+$ddl = Join-Path $Submission 'database_DDL.sql'
+$dml = Join-Path $Submission 'database_DML.sql'
+if (-not (Test-Path -LiteralPath $ddl -PathType Leaf)) { throw 'database_DDL.sql is missing.' }
+if ($Seed -and -not (Test-Path -LiteralPath $dml -PathType Leaf)) { throw 'database_DML.sql is missing.' }
 if (-not $MysqlExe) {
     $client = Get-Command mysql.exe -ErrorAction SilentlyContinue
     if ($client) {
@@ -38,8 +45,11 @@ function Invoke-FinjanMysql {
 $create = "CREATE DATABASE $Database CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;"
 if ($Reset) { $create = "DROP DATABASE IF EXISTS $Database; $create" }
 Invoke-FinjanMysql $create
-Invoke-FinjanMysql (Get-Content -Raw -Encoding UTF8 (Join-Path $Submission 'database_DDL.sql')) $Database
+Invoke-FinjanMysql (Get-Content -Raw -Encoding UTF8 $ddl) $Database
 Invoke-FinjanMysql "SELECT VERSION() AS mysql_version; SELECT TABLE_TYPE,COUNT(*) AS object_count FROM information_schema.TABLES WHERE TABLE_SCHEMA='$Database' GROUP BY TABLE_TYPE; SELECT COUNT(*) AS triggers_count FROM information_schema.TRIGGERS WHERE TRIGGER_SCHEMA='$Database'; SELECT COUNT(*) AS procedures_count FROM information_schema.ROUTINES WHERE ROUTINE_SCHEMA='$Database';" $Database
 if ($Smoke) {
     Invoke-FinjanMysql (Get-Content -Raw -Encoding UTF8 (Join-Path $Website 'tests/database/phase1_smoke.sql')) $Database
+}
+if ($Seed) {
+    Invoke-FinjanMysql (Get-Content -Raw -Encoding UTF8 $dml) $Database
 }

@@ -985,7 +985,7 @@ main: BEGIN
     START TRANSACTION;
     CALL require_customer(p_customer);
     SET @finjan_actor=p_customer;
-    IF p_token IS NULL OR NOT REGEXP_LIKE(p_token,'^[0-9a-fA-F-]{36}$') OR p_expected_total IS NULL THEN
+    IF p_token IS NULL OR NOT REGEXP_LIKE(p_token,'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$') OR p_expected_total IS NULL THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='INVALID_CHECKOUT_TOKEN';
     END IF;
     SELECT cart_id,version INTO v_cart,v_version FROM carts WHERE customer_id=p_customer FOR UPDATE;

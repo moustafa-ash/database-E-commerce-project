@@ -62,23 +62,32 @@ Unique keys support account login, SKU/code lookups, alternate business identiti
 
 Use the existing native MySQL 8.4 installation. The MySQL84 Windows service was observed running and responds on 127.0.0.1:3306. The installed client reports version 8.4.11. If the service stops, start MySQL84 through Windows Services using the existing installation. No additional database server is required.
 
-From the repository root, configure the setup login path once using the existing authorized MySQL account (the example uses root). The native MySQL tool prompts locally for the existing password. An existing login path can also be supplied via the rebuild script's -LoginPath parameter.
+From the repository root, configure the setup login path once using the existing authorized MySQL account. The native MySQL tool prompts locally for the existing password. An existing login path can also be supplied via the rebuild script's -LoginPath parameter. Phase 2 uses `finjan_setup@localhost`, a setup/test account created via the local root DBeaver connection with `ALL PRIVILEGES` limited to `finjan` and `finjan_test`. This is separate from the future restricted application account. Do not record its password in the repository.
 
-    & 'D:\MySQL\MySQL Server 8.4\bin\mysql_config_editor.exe' set --login-path=finjan-setup --host=127.0.0.1 --port=3306 --user=root --password
+    & 'D:\MySQL\MySQL Server 8.4\bin\mysql_config_editor.exe' set --login-path=finjan-setup --host=127.0.0.1 --port=3306 --user=finjan_setup --password
     & 'D:\MySQL\MySQL Server 8.4\bin\mysql.exe' --login-path=finjan-setup --protocol=TCP --host=127.0.0.1 --port=3306 --execute="SELECT VERSION(); SHOW DATABASES LIKE 'finjan%';"
 
-First build the isolated test schema and run the smoke test:
+The native server has binary logging enabled. For a scoped setup account, trigger creation can fail with MySQL error 1419 if `log_bin_trust_function_creators` is disabled. Before rebuilding, inspect the original value (`SELECT @@GLOBAL.log_bin_trust_function_creators;`) and have the database administrator temporarily execute `SET GLOBAL log_bin_trust_function_creators = 1;` if needed. Restore the original value after all builds using the administrative connection. No global setting is required by the running seeded app.
 
-    & .\project-2304252-2304248-2304250-2304240\website\scripts\rebuild-db.ps1 -Smoke
+First build the isolated test schema and run the smoke test (omit `-Reset` if the schema does not exist):
 
-Create the empty application schema separately:
+    & .\project-2304252-2304248-2304250-2304240\website\scripts\rebuild-db.ps1 -Database finjan_test -Smoke
 
-    & .\project-2304252-2304248-2304250-2304240\website\scripts\rebuild-db.ps1 -Database finjan
+Create the seeded application schema separately:
 
-The script finds mysql.exe on PATH or uses the verified D: installation. Override with -MysqlExe, -ServerHost, -Port or -LoginPath when needed. It accepts only finjan_test or finjan. If a named schema already exists, inspect it and confirm it belongs to this project before passing -Reset explicitly. This drops/recreates the selected schema. -Smoke is permitted only with finjan_test. Do not reset an unrelated native database. After confirming ownership, the smoke regression (with repeatable reset) is:
+    & .\project-2304252-2304248-2304250-2304240\website\scripts\rebuild-db.ps1 -Database finjan -Seed
 
-    & .\project-2304252-2304248-2304250-2304240\website\scripts\rebuild-db.ps1 -Reset -Smoke
+The script finds mysql.exe on PATH or uses the verified D: installation. Override with -MysqlExe, -ServerHost, -Port or -LoginPath when needed. It accepts only finjan_test or finjan. If a named schema already exists, inspect it and confirm it belongs to this project before passing -Reset explicitly. This drops/recreates the selected schema. -Smoke is permitted only with finjan_test. `-Seed` requires an explicit database and cannot be combined with `-Smoke`. Do not reset an unrelated native database. After confirming ownership, the repeatable database test workflow from the repository root is:
 
-The application uses its own local credentials later. Configure website/.env using .env.example and native server values, never the earlier container password or port. Phase 2 creates the sample DML and full database tests. No password should be committed or printed.
+    $submission = '.\project-2304252-2304248-2304250-2304240'
+    python -m venv "$submission\website\.venv"
+    & "$submission\website\.venv\Scripts\python.exe" -m pip install -r "$submission\website\requirements-test.txt"
+    & "$submission\website\scripts\rebuild-db.ps1" -Database finjan_test -Reset -Smoke
+    & "$submission\website\scripts\rebuild-db.ps1" -Database finjan_test -Reset -Seed
+    & "$submission\website\.venv\Scripts\python.exe" -m pytest "$submission\website\tests\database\test_phase2.py" -q
+
+The test suite creates disposable fixtures and uses native mysql client subprocesses for real independent connections. Each race uses a barrier and retries error 1213/1205 at most twice after the initial attempt, preserving the same checkout token and cart version. Rebuild `finjan_test` before repeating the entire suite. The tests never target `finjan`. For cart mutations, fetch the cart ID, lock the parent cart in the application's transaction, then insert with explicit `VALUES`. An `INSERT INTO cart_items ... SELECT ... FROM carts` conflicts with the version trigger (MySQL 1442). For a clean seeded application rebuild, use `-Database finjan -Reset -Seed` only after verifying that it contains project-owned demo data.
+
+The application uses its own local credentials in Phase 3. Configure website/.env using .env.example and native server values. See [SEED_DATA.md](SEED_DATA.md) for public demo logins, scenario descriptions and deterministic asset paths. Native database credentials are private. The public demo accounts use individually salted Argon2id hashes.
 
 ERD regeneration: run python website/scripts/generate-erd.py from the submission root, then use Mermaid CLI 12.2.0 to export docs/erd.mmd to docs/erd.svg and docs/erd.png (scale 2). The CLI is a diagram-development tool and is not a runtime dependency.
