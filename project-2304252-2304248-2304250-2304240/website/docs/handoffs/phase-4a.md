@@ -23,7 +23,7 @@ The Phase 3 backend implementation is `e8114cb5f06b23c0e528689f9548283dc5d75683`
 1. [The Roastery](http://127.0.0.1:8001/preview-1/) uses warm espresso tones, editorial serif lettering and a split latte photograph.
 2. [Midnight Brew](http://127.0.0.1:8001/preview-2/) uses cinematic black and copper, a glowing cold brew and dark product panels.
 3. [Daily Dose](http://127.0.0.1:8001/preview-3/) uses sunny yellow, blue display lettering, orange controls and a running cup mascot.
-4. [Bayt Al-Bun](http://127.0.0.1:8001/preview-4/) uses olive and ivory, Ruqaa headings, an illustrated Alexandria arch and menu rows.
+4. [Bayt Al-Bun](http://127.0.0.1:8001/preview-4/) uses olive and ivory, Ruqaa headings, an animated open balcony, illustrated product slides and a searchable menu grid.
 5. [Cloud Coffee](http://127.0.0.1:8001/preview-5/) uses a short sage banner, soft vanilla backgrounds and sidebar filtering on desktop.
 
 Port 8000 was occupied by another Python app. Preserve it. Check for the existing loopback server on 8001 before relaunching. From the submission folder the verified commands were:
@@ -38,6 +38,12 @@ node tests/previews.cjs
 ```
 
 The index and all five links returned HTTP 200. Final sequential Playwright run passed 20/20 flows at 390×844 and 1440×900 across both languages. It writes ten screenshots in docs/previews. A separate axe-core spot check found no reported violations across 52 screen/locale combinations. The 13 unit tests and one native catalog test passed in 1.91s. See DESIGN_PREVIEWS.md for scope and limitations including the earlier simultaneous-load failure. Both schemas retained 150 orders. Live native MySQL84 8.4.11 at 127.0.0.1:3306, original global trigger setting 0. Use the existing client `D:\MySQL\MySQL Server 8.4\bin\mysql.exe`, private setup login path `finjan-setup` for inspection/setup, and ignored environment values for restricted application and test users. Never print, stage or expose them. Follow BACKEND_SETUP.md, verify actual schema and principal before any reset, never reset development for tests and do not start Docker.
+
+## Preview 4 revision for user review
+
+The user preferred Bayt Al-Bun and asked for revisions before implementation. Revision `6043f0a99f90600f2030aad7b43c1cba91a77d4d` supersedes the original framed arch. If approved, use the revised preview, including the nine matching product prints, open panoramic hero with independent animated sea highlights, gulls and steam, slideshow above the menu, suggestion row and rounded controls. Preserve keyboard navigation, RTL, pause controls and reduced motion. Include the four additional navigation destinations in both languages (طريقة التحضير، حكايتنا، أسئلة، تواصل معنا). Preserve the V60 calculator and localize the FAQ with actual zone data. Keep messaging explicitly simulated unless a destination and real sending are authorized. Use actual available products for featured items and avoid claims about co-purchases without data.
+
+The same verification commands above passed on the revision, with 20 browser scenarios and 14 unit/read-only native tests in 3.19s for pytest. Motion and pause checks passed in both languages. See DESIGN_PREVIEWS.md for nine-width checks, screenshots and limitations. No Phase 4B code was applied.
 
 ## Implementation and acceptance
 
