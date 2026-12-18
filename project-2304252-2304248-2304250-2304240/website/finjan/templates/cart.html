@@ -1,0 +1,10 @@
+{% extends 'base.html' %}{% block content %}<h1>{{ _('Cart') }}</h1>
+{% for line in quote.cart.lines %}<article><h2>{{ label(line) }} · {{ label(line,'label') }}</h2><a href="{{ url_for('store.product',product_id=line.product_id,line=line.cart_item_id) }}">{{ _('Edit') }}</a>
+<ul>{% for option in line.options %}<li>{{ label(option) }} (+{{ option.price_delta }})</li>{% endfor %}</ul>
+<p>{{ line.total }} {{ _('EGP') }}</p><form method="post">{{ csrf() }}<input type="hidden" name="line_id" value="{{ line.cart_item_id }}">
+{{ field('quantity','Quantity',line.quantity,'number') }}{{ field('notes','Notes',line.notes,required=false) }}
+<button name="action" value="update">{{ _('Update') }}</button><button name="action" value="remove" formnovalidate>{{ _('Remove') }}</button></form></article>{% endfor %}
+{% for issue in quote.issues %}<p role="alert">{{ _(issue) }}</p>{% endfor %}
+<p>{{ _('Subtotal') }}: {{ quote.subtotal }} {{ _('EGP') }}</p>
+<form method="post">{{ csrf() }}<button name="action" value="clear">{{ _('Clear cart') }}</button></form>
+<a href="{{ url_for('store.checkout') }}">{{ _('Checkout') }}</a>{% endblock %}

@@ -1,0 +1,8 @@
+{% extends 'base.html' %}{% block content %}<h1>{{ _('Order') }} #{{ order.order_id }}</h1>
+<p>{{ _('Status') }}: {{ _(order.status) }} · {{ order.placed_at|datetimeformat }}</p>
+<p>{{ label(order,'zone_name') }} · {{ order.street }} · {{ order.building }} · {{ order.phone }}</p>
+{% for line in order.lines %}<article><h2>{{ label(line,'product_name') }} · {{ label(line,'variant_name') }}</h2><p>{{ line.quantity }} × {{ line.unit_price }} {{ _('EGP') }}</p><p>{{ line.notes or '' }}</p>{% for option in line.options %}<p>{{ label(option) }} (+{{ option.price_delta }})</p>{% endfor %}</article>{% endfor %}
+<p>{{ _('Subtotal') }}: {{ order.subtotal }} · {{ _('Discount') }}: {{ order.discount }} · {{ _('Delivery fee') }}: {{ order.delivery_fee }} · {{ _('Total') }}: {{ order.total }} {{ _('EGP') }}</p>
+<p>{{ _('Payment') }}: {{ _(order.payment_status) }} · {{ order.reference }}</p>
+{% if admin %}{% set next={'Placed':'Preparing','Preparing':'Ready','Ready':'Out for Delivery','Out for Delivery':'Delivered'}.get(order.status) %}{% if next %}<form method="post">{{ csrf() }}<button name="status" value="{{ next }}">{{ _(next) }}</button></form>{% endif %}
+{% elif order.status=='Placed' %}<form method="post">{{ csrf() }}<button>{{ _('Cancel order') }}</button></form>{% endif %}{% endblock %}

@@ -1,0 +1,626 @@
+msgid ""
+msgstr ""
+"Language: ar\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5;\n"
+
+msgid "Navigation"
+msgstr "التنقل"
+
+msgid "Catalog"
+msgstr "قائمة المنتجات"
+
+msgid "Cart"
+msgstr "السلة"
+
+msgid "Orders"
+msgstr "الطلبات"
+
+msgid "Profile"
+msgstr "الملف الشخصي"
+
+msgid "Addresses"
+msgstr "العناوين"
+
+msgid "Admin"
+msgstr "الإدارة"
+
+msgid "Products"
+msgstr "المنتجات"
+
+msgid "Categories"
+msgstr "الفئات"
+
+msgid "Variants"
+msgstr "الأحجام والأنواع"
+
+msgid "Option groups"
+msgstr "مجموعات الخيارات"
+
+msgid "Options"
+msgstr "الخيارات"
+
+msgid "Suppliers"
+msgstr "الموردون"
+
+msgid "Inventory items"
+msgstr "عناصر المخزون"
+
+msgid "Inventory"
+msgstr "المخزون"
+
+msgid "Procurement"
+msgstr "طلبات التوريد"
+
+msgid "Promotions"
+msgstr "العروض"
+
+msgid "Delivery zones"
+msgstr "مناطق التوصيل"
+
+msgid "Reports"
+msgstr "التقارير"
+
+msgid "Log out"
+msgstr "تسجيل الخروج"
+
+msgid "Log in"
+msgstr "تسجيل الدخول"
+
+msgid "Sign up"
+msgstr "إنشاء حساب"
+
+msgid "Unable to complete request"
+msgstr "تعذر إكمال الطلب"
+
+msgid "Search"
+msgstr "بحث"
+
+msgid "Category"
+msgstr "الفئة"
+
+msgid "All"
+msgstr "الكل"
+
+msgid "Minimum price"
+msgstr "أقل سعر"
+
+msgid "Maximum price"
+msgstr "أعلى سعر"
+
+msgid "Sort"
+msgstr "الترتيب"
+
+msgid "Name"
+msgstr "الاسم"
+
+msgid "Lowest price"
+msgstr "السعر من الأقل"
+
+msgid "Highest price"
+msgstr "السعر من الأعلى"
+
+msgid "Newest"
+msgstr "الأحدث"
+
+msgid "Apply"
+msgstr "تطبيق"
+
+msgid "EGP"
+msgstr "جنيه مصري"
+
+msgid "Available"
+msgstr "متوفر"
+
+msgid "Unavailable"
+msgstr "غير متوفر"
+
+msgid "Active"
+msgstr "نشط"
+
+msgid "Inactive"
+msgstr "غير نشط"
+
+msgid "No results"
+msgstr "لا توجد نتائج"
+
+msgid "Previous"
+msgstr "السابق"
+
+msgid "Next"
+msgstr "التالي"
+
+msgid "Variant"
+msgstr "النوع أو الحجم"
+
+msgid "None"
+msgstr "لا شيء"
+
+msgid "Quantity"
+msgstr "الكمية"
+
+msgid "Notes"
+msgstr "ملاحظات"
+
+msgid "Add to cart"
+msgstr "أضف إلى السلة"
+
+msgid "Change password"
+msgstr "تغيير كلمة المرور"
+
+msgid "Email"
+msgstr "البريد الإلكتروني"
+
+msgid "Current password"
+msgstr "كلمة المرور الحالية"
+
+msgid "Password"
+msgstr "كلمة المرور"
+
+msgid "First name"
+msgstr "الاسم الأول"
+
+msgid "Last name"
+msgstr "اسم العائلة"
+
+msgid "Phone"
+msgstr "الهاتف"
+
+msgid "Save"
+msgstr "حفظ"
+
+msgid "Delivery zone"
+msgstr "منطقة التوصيل"
+
+msgid "Street"
+msgstr "الشارع"
+
+msgid "Building"
+msgstr "المبنى"
+
+msgid "Apartment"
+msgstr "الشقة"
+
+msgid "Instructions"
+msgstr "تعليمات"
+
+msgid "Add address"
+msgstr "إضافة عنوان"
+
+msgid "Delete"
+msgstr "حذف"
+
+msgid "Update"
+msgstr "تحديث"
+
+msgid "Remove"
+msgstr "إزالة"
+
+msgid "Subtotal"
+msgstr "المجموع الفرعي"
+
+msgid "Clear cart"
+msgstr "إفراغ السلة"
+
+msgid "Checkout"
+msgstr "إتمام الطلب"
+
+msgid "Delivery address"
+msgstr "عنوان التوصيل"
+
+msgid "Minutes"
+msgstr "دقيقة"
+
+msgid "Promotion code"
+msgstr "رمز العرض"
+
+msgid "Review total"
+msgstr "مراجعة الإجمالي"
+
+msgid "Delivery fee"
+msgstr "رسوم التوصيل"
+
+msgid "Discount"
+msgstr "الخصم"
+
+msgid "Total"
+msgstr "الإجمالي"
+
+msgid "Simulated payment"
+msgstr "دفع تجريبي"
+
+msgid "Approve"
+msgstr "قبول"
+
+msgid "Decline"
+msgstr "رفض"
+
+msgid "Place order"
+msgstr "تأكيد الطلب"
+
+msgid "Order"
+msgstr "طلب"
+
+msgid "Status"
+msgstr "الحالة"
+
+msgid "Payment"
+msgstr "الدفع"
+
+msgid "Cancel order"
+msgstr "إلغاء الطلب"
+
+msgid "Edit"
+msgstr "تعديل"
+
+msgid "Add"
+msgstr "إضافة"
+
+msgid "Image"
+msgstr "الصورة"
+
+msgid "Recipes"
+msgstr "الوصفات"
+
+msgid "Inventory item"
+msgstr "عنصر المخزون"
+
+msgid "Option"
+msgstr "الخيار"
+
+msgid "Base recipe"
+msgstr "الوصفة الأساسية"
+
+msgid "Stock movements"
+msgstr "حركات المخزون"
+
+msgid "Threshold"
+msgstr "حد إعادة الطلب"
+
+msgid "Low stock"
+msgstr "مخزون منخفض"
+
+msgid "Set threshold"
+msgstr "تحديد الحد"
+
+msgid "Adjust stock"
+msgstr "تعديل المخزون"
+
+msgid "Reorder"
+msgstr "إعادة الطلب"
+
+msgid "Reason"
+msgstr "السبب"
+
+msgid "Receive"
+msgstr "استلام"
+
+msgid "Cancel"
+msgstr "إلغاء"
+
+msgid "Report"
+msgstr "التقرير"
+
+msgid "Daily sales"
+msgstr "المبيعات اليومية"
+
+msgid "Monthly sales"
+msgstr "المبيعات الشهرية"
+
+msgid "Top customers"
+msgstr "أفضل العملاء"
+
+msgid "Best sellers"
+msgstr "الأكثر مبيعًا"
+
+msgid "Pending supplier orders"
+msgstr "طلبات التوريد المعلقة"
+
+msgid "Promotion usage"
+msgstr "استخدام العروض"
+
+msgid "From"
+msgstr "من"
+
+msgid "To"
+msgstr "إلى"
+
+msgid "Supplier"
+msgstr "المورد"
+
+msgid "English name"
+msgstr "الاسم بالإنجليزية"
+
+msgid "Arabic name"
+msgstr "الاسم بالعربية"
+
+msgid "English description"
+msgstr "الوصف بالإنجليزية"
+
+msgid "Arabic description"
+msgstr "الوصف بالعربية"
+
+msgid "Product type"
+msgstr "نوع المنتج"
+
+msgid "Drink"
+msgstr "مشروب"
+
+msgid "Beans"
+msgstr "حبوب قهوة"
+
+msgid "Equipment"
+msgstr "معدات"
+
+msgid "SKU"
+msgstr "رمز المنتج"
+
+msgid "English label"
+msgstr "التسمية بالإنجليزية"
+
+msgid "Arabic label"
+msgstr "التسمية بالعربية"
+
+msgid "Price"
+msgstr "السعر"
+
+msgid "Product"
+msgstr "المنتج"
+
+msgid "Required"
+msgstr "إلزامي"
+
+msgid "Option group"
+msgstr "مجموعة الخيارات"
+
+msgid "Extra price"
+msgstr "السعر الإضافي"
+
+msgid "Default"
+msgstr "افتراضي"
+
+msgid "Unit"
+msgstr "الوحدة"
+
+msgid "Item type"
+msgstr "نوع العنصر"
+
+msgid "Ingredient"
+msgstr "مكون"
+
+msgid "Packaging"
+msgstr "تغليف"
+
+msgid "g"
+msgstr "غرام"
+
+msgid "ml"
+msgstr "مل"
+
+msgid "piece"
+msgstr "قطعة"
+
+msgid "Discount type"
+msgstr "نوع الخصم"
+
+msgid "Fixed"
+msgstr "ثابت"
+
+msgid "Percentage"
+msgstr "نسبة مئوية"
+
+msgid "Minimum subtotal"
+msgstr "الحد الأدنى للمجموع"
+
+msgid "Usage limit"
+msgstr "حد الاستخدام"
+
+msgid "Customer limit"
+msgstr "حد العميل"
+
+msgid "Valid from"
+msgstr "صالح من"
+
+msgid "Valid until"
+msgstr "صالح حتى"
+
+msgid "Minimum minutes"
+msgstr "أقل مدة بالدقائق"
+
+msgid "Maximum minutes"
+msgstr "أقصى مدة بالدقائق"
+
+msgid "Placed"
+msgstr "تم الطلب"
+
+msgid "Preparing"
+msgstr "قيد التحضير"
+
+msgid "Ready"
+msgstr "جاهز"
+
+msgid "Out for Delivery"
+msgstr "في الطريق"
+
+msgid "Delivered"
+msgstr "تم التوصيل"
+
+msgid "Cancelled"
+msgstr "ملغى"
+
+msgid "Paid"
+msgstr "مدفوع"
+
+msgid "Refunded"
+msgstr "مسترد"
+
+msgid "Pending"
+msgstr "معلق"
+
+msgid "Received"
+msgstr "تم الاستلام"
+
+msgid "Adjustment"
+msgstr "تعديل"
+
+msgid "Sale"
+msgstr "بيع"
+
+msgid "Cancellation"
+msgstr "إلغاء"
+
+msgid "Receipt"
+msgstr "استلام"
+
+msgid "Invalid input"
+msgstr "مدخلات غير صالحة"
+
+msgid "Password must have 12–128 characters"
+msgstr "يجب أن تتكون كلمة المرور من 12 إلى 128 حرفًا"
+
+msgid "Page not found"
+msgstr "الصفحة غير موجودة"
+
+msgid "Operation rejected"
+msgstr "تم رفض العملية"
+
+msgid "Invalid or duplicate data"
+msgstr "بيانات غير صالحة أو مكررة"
+
+msgid "Service unavailable"
+msgstr "الخدمة غير متاحة"
+
+msgid "Invalid or expired form"
+msgstr "نموذج غير صالح أو منتهي الصلاحية"
+
+msgid "Access denied"
+msgstr "غير مصرح بالوصول"
+
+msgid "Method not allowed"
+msgstr "طريقة غير مسموح بها"
+
+msgid "File too large"
+msgstr "الملف كبير جدًا"
+
+msgid "Product unavailable"
+msgstr "المنتج غير متاح"
+
+msgid "Invalid option"
+msgstr "خيار غير صالح"
+
+msgid "Insufficient stock"
+msgstr "المخزون غير كافٍ"
+
+msgid "Empty cart"
+msgstr "السلة فارغة"
+
+msgid "Delivery unavailable"
+msgstr "التوصيل غير متاح"
+
+msgid "Invalid promotion"
+msgstr "عرض غير صالح"
+
+msgid "Promotion limit reached"
+msgstr "بلغ العرض حد الاستخدام"
+
+msgid "Promotion minimum not met"
+msgstr "لم يتحقق الحد الأدنى للعرض"
+
+msgid "Cart changed; review again"
+msgstr "تغيرت السلة، يرجى المراجعة"
+
+msgid "Price changed; review again"
+msgstr "تغير السعر، يرجى المراجعة"
+
+msgid "Payment declined"
+msgstr "تم رفض الدفع"
+
+msgid "Order cannot be cancelled"
+msgstr "لا يمكن إلغاء الطلب"
+
+msgid "Stock is above threshold"
+msgstr "المخزون أعلى من الحد"
+
+msgid "Reorder already pending"
+msgstr "يوجد طلب توريد معلق"
+
+msgid "Invalid status transition"
+msgstr "تغيير الحالة غير صالح"
+
+msgid "Invalid supplier order"
+msgstr "طلب المورد غير صالح"
+
+msgid "Invalid credentials or account locked"
+msgstr "بيانات الدخول غير صحيحة أو الحساب مقفل"
+
+msgid "Invalid image"
+msgstr "صورة غير صالحة"
+
+msgid "Parent or unit cannot change"
+msgstr "لا يمكن تغيير العنصر الرئيسي أو الوحدة"
+
+msgid "Add an active variant and recipe before activation"
+msgstr "أضف نوعًا نشطًا ووصفة قبل التفعيل"
+
+msgid "movement_type"
+msgstr "نوع الحركة"
+
+msgid "quantity_change"
+msgstr "تغير الكمية"
+
+msgid "reason"
+msgstr "السبب"
+
+msgid "created_at"
+msgstr "تاريخ الإنشاء"
+
+msgid "period"
+msgstr "الفترة"
+
+msgid "order_count"
+msgstr "عدد الطلبات"
+
+msgid "gross_sales"
+msgstr "إجمالي المبيعات"
+
+msgid "discounts"
+msgstr "الخصومات"
+
+msgid "delivery_revenue"
+msgstr "إيراد التوصيل"
+
+msgid "net_sales"
+msgstr "صافي المبيعات"
+
+msgid "name"
+msgstr "الاسم"
+
+msgid "total_spend"
+msgstr "إجمالي الإنفاق"
+
+msgid "localized_name"
+msgstr "الاسم"
+
+msgid "units_sold"
+msgstr "الوحدات المباعة"
+
+msgid "gross_revenue"
+msgstr "إجمالي الإيراد"
+
+msgid "supplier_name"
+msgstr "المورد"
+
+msgid "quantity"
+msgstr "الكمية"
+
+msgid "unit"
+msgstr "الوحدة"
+
+msgid "code"
+msgstr "الرمز"
+
+msgid "usage_count"
+msgstr "عدد الاستخدامات"
+
+msgid "total_discount"
+msgstr "إجمالي الخصم"

@@ -11,4 +11,4 @@ htmlcov/
 node_modules/
 .diagram-tools/
 *.log
-website/instance/
+**/website/instance/

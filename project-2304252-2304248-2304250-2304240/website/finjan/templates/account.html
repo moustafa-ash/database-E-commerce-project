@@ -1,0 +1,9 @@
+{% extends 'base.html' %}{% block content %}
+<h1>{{ _({'signup':'Sign up','login':'Log in','profile':'Profile','password':'Change password'}[mode]) }}</h1><form method="post">{{ csrf() }}
+{% if mode!='password' %}{{ field('email','Email',profile.email if profile else '', 'email') }}{% endif %}
+{% if mode=='password' %}{{ field('current_password','Current password',type='password') }}{% endif %}
+{% if mode!='profile' %}{{ field('password','Password',type='password') }}{% endif %}
+{% if mode in ['signup','profile'] %}{{ field('first_name','First name',profile.first_name if profile else '') }}{{ field('last_name','Last name',profile.last_name if profile else '') }}{{ field('phone','Phone',profile.phone if profile else '', 'tel') }}{% endif %}
+<button>{{ _('Save' if mode in ['profile','password'] else ('Sign up' if mode=='signup' else 'Log in')) }}</button></form>
+{% if mode=='profile' %}<a href="{{ url_for('store.password') }}">{{ _('Change password') }}</a>{% endif %}
+{% endblock %}

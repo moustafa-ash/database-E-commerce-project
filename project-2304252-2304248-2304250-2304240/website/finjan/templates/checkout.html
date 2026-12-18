@@ -1,0 +1,9 @@
+{% extends 'base.html' %}{% block content %}<h1>{{ _('Checkout') }}</h1>
+<form method="post">{{ csrf() }}<label>{{ _('Delivery address') }} <select name="address_id" required>
+{% for address in addresses if address.is_active %}<option value="{{ address.address_id }}">{{ label(address) }} · {{ address.street }} · {{ address.fee }} {{ _('EGP') }} · {{ address.min_minutes }}–{{ address.max_minutes }} {{ _('Minutes') }}</option>{% endfor %}</select></label>
+{{ field('promo','Promotion code',required=false) }}<button name="action" value="quote">{{ _('Review total') }}</button></form>
+<a href="{{ url_for('store.addresses') }}">{{ _('Addresses') }}</a>
+{% if quote %}<dl>{% for key,title in [('subtotal','Subtotal'),('fee','Delivery fee'),('discount','Discount'),('total','Total')] %}<dt>{{ _(title) }}</dt><dd>{{ quote[key] }} {{ _('EGP') }}</dd>{% endfor %}</dl>
+{% for issue in quote.issues %}<p role="alert">{{ _(issue) }}</p>{% endfor %}
+{% if not quote.issues %}<form method="post">{{ csrf() }}<input type="hidden" name="quote" value="{{ signed }}"><input type="hidden" name="action" value="pay"><fieldset><legend>{{ _('Simulated payment') }}</legend><label><input type="radio" name="payment" value="approve" checked>{{ _('Approve') }}</label><label><input type="radio" name="payment" value="decline">{{ _('Decline') }}</label></fieldset><button>{{ _('Place order') }}</button></form>{% endif %}{% endif %}
+{% endblock %}

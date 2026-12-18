@@ -1,0 +1,4 @@
+{% extends 'base.html' %}{% block content %}<h1>{{ _('Inventory') }}</h1>
+{% for row in items %}<article><h2>{{ label(row) }}</h2><p>{{ row.supplier_name }} · {{ row.quantity }} {{ _(row.unit) }} · {{ _('Threshold') }}: {{ row.reorder_threshold }} · {{ _('Low stock' if row.quantity<=row.reorder_threshold else 'Available') }}</p>
+<a href="{{ url_for('admin.movements',item=row.inventory_item_id) }}">{{ _('Stock movements') }}</a>
+<form method="post">{{ csrf() }}<input type="hidden" name="inventory_item_id" value="{{ row.inventory_item_id }}">{{ field('quantity','Quantity') }}{{ field('reason','Reason',required=false) }}<button name="action" value="threshold">{{ _('Set threshold') }}</button><button name="action" value="adjust">{{ _('Adjust stock') }}</button>{% if row.quantity<=row.reorder_threshold and not row.pending_order_id %}<button name="action" value="reorder">{{ _('Reorder') }}</button>{% endif %}</form></article>{% endfor %}{% endblock %}

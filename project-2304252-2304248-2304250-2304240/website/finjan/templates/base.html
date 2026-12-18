@@ -1,0 +1,44 @@
+{% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
+{% macro field(name, label, value='', type='text', required=true) %}
+<label>{{ _(label) }} <input name="{{ name }}" type="{{ type }}" value="{{ value if value is not none else '' }}" {% if required %}required{% endif %}></label><br>
+{% endmacro %}
+
+
+<!doctype html>
+<html lang="{{ locale }}" dir="{{ 'rtl' if locale=='ar' else 'ltr' }}">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Finjan | فنجان{% endblock %}</title></head>
+<body><header><a href="{{ url_for('store.catalog') }}">Finjan | فنجان</a>
+<nav aria-label="{{ _('Navigation') }}">
+<a href="{{ url_for('store.catalog') }}">{{ _('Catalog') }}</a>
+{% if current_user.is_authenticated %}
+{% if current_user.role=='Customer' %}
+<a href="{{ url_for('store.cart') }}">{{ _('Cart') }}</a>
+<a href="{{ url_for('store.orders') }}">{{ _('Orders') }}</a>
+<a href="{{ url_for('store.profile') }}">{{ _('Profile') }}</a>
+<a href="{{ url_for('store.addresses') }}">{{ _('Addresses') }}</a>
+{% else %}
+<a href="{{ url_for('admin.catalog') }}">{{ _('Admin') }}</a>
+<a href="{{ url_for('admin.manage',table='products') }}">{{ _('Products') }}</a>
+<a href="{{ url_for('admin.manage',table='categories') }}">{{ _('Categories') }}</a>
+<a href="{{ url_for('admin.manage',table='product_variants') }}">{{ _('Variants') }}</a>
+<a href="{{ url_for('admin.manage',table='option_groups') }}">{{ _('Option groups') }}</a>
+<a href="{{ url_for('admin.manage',table='product_options') }}">{{ _('Options') }}</a>
+<a href="{{ url_for('admin.manage',table='suppliers') }}">{{ _('Suppliers') }}</a>
+<a href="{{ url_for('admin.manage',table='inventory_items') }}">{{ _('Inventory items') }}</a>
+<a href="{{ url_for('admin.inventory') }}">{{ _('Inventory') }}</a>
+<a href="{{ url_for('admin.procurement') }}">{{ _('Procurement') }}</a>
+<a href="{{ url_for('admin.manage',table='promo_codes') }}">{{ _('Promotions') }}</a>
+<a href="{{ url_for('admin.manage',table='delivery_zones') }}">{{ _('Delivery zones') }}</a>
+<a href="{{ url_for('admin.orders') }}">{{ _('Orders') }}</a>
+<a href="{{ url_for('admin.reports') }}">{{ _('Reports') }}</a>
+{% endif %}
+<form method="post" action="{{ url_for('store.logout') }}">{{ csrf() }}<button>{{ _('Log out') }}</button></form>
+{% else %}<a href="{{ url_for('store.login') }}">{{ _('Log in') }}</a>
+<a href="{{ url_for('store.signup') }}">{{ _('Sign up') }}</a>{% endif %}
+</nav>
+<form method="post" action="{{ url_for('store.language') }}">{{ csrf() }}
+<button name="language" value="{{ 'en' if locale=='ar' else 'ar' }}">{{ 'English' if locale=='ar' else 'العربية' }}</button>
+</form></header>
+<main id="main">{% for message in get_flashed_messages() %}<p role="status">{{ message }}</p>{% endfor %}
+{% block content %}{% endblock %}</main></body></html>

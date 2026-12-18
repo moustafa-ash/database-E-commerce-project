@@ -1,0 +1,13 @@
+{% extends 'base.html' %}{% block content %}<h1>{{ _(title) }}</h1>
+<h2>{{ _('Edit' if selected else 'Add') }}</h2><form method="post" enctype="multipart/form-data">{{ csrf() }}
+{% if selected %}<input type="hidden" name="id" value="{{ selected[key] }}">{% endif %}
+{% for column,caption,kind,constraint in fields %}
+{% if kind=='bool' %}<label><input type="checkbox" name="{{ column }}" value="1" {% if selected.get(column) %}checked{% endif %}>{{ _(caption) }}</label><br>
+{% elif kind=='choice' %}<label>{{ _(caption) }} <select name="{{ column }}">{% for choice in constraint %}<option {% if selected.get(column)==choice %}selected{% endif %} value="{{ choice }}">{{ _(choice) }}</option>{% endfor %}</select></label><br>
+{% elif kind=='ref' %}{% set id,items=references[column] %}<label>{{ _(caption) }} <select name="{{ column }}" required>{% for row in items %}<option value="{{ row[id] }}" {% if selected.get(column)==row[id] %}selected{% endif %}>{{ label(row) if 'name_en' in row else row.get('name',row[id]) }} (#{{ row[id] }})</option>{% endfor %}</select></label><br>
+{% else %}{{ field(column,caption,selected.get(column,''),'datetime-local' if kind=='datetime' else ('email' if kind=='email' else 'text')) }}{% endif %}
+{% endfor %}{% if table in ['products','categories'] %}<label>{{ _('Image') }} <input type="file" name="image" accept="image/png,image/jpeg,image/webp"></label>{% endif %}
+<button>{{ _('Save') }}</button></form>
+{% if selected %}<a href="{{ url_for('admin.manage',table=table) }}">{{ _('Add') }}</a>{% endif %}
+<ul>{% for row in rows %}<li><a href="{{ url_for('admin.manage',table=table,id=row[key]) }}">{{ row[key] }} · {{ label(row) if 'name_en' in row else (label(row,'label') if 'label_en' in row else row.get('name',row.get('code',''))) }}</a>
+{% if table=='product_variants' %}<a href="{{ url_for('admin.recipes',variant_id=row.variant_id) }}">{{ _('Recipes') }}</a>{% endif %}</li>{% endfor %}</ul>{% endblock %}

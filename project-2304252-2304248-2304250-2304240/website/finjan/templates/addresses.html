@@ -1,0 +1,7 @@
+{% extends 'base.html' %}{% block content %}<h1>{{ _('Addresses') }}</h1>
+{% for address in addresses+[{}] %}<form method="post">{{ csrf() }}
+{% if address %}<input type="hidden" name="address_id" value="{{ address.address_id }}">{% endif %}
+<label>{{ _('Delivery zone') }} <select name="zone_id" required>{% for zone in zones %}<option value="{{ zone.zone_id }}" {% if address.zone_id==zone.zone_id %}selected{% endif %}>{{ label(zone) }} · {{ zone.fee }} {{ _('EGP') }}</option>{% endfor %}</select></label>
+{{ field('street','Street',address.street|default('')) }}{{ field('building','Building',address.building|default('')) }}
+{{ field('apartment','Apartment',address.apartment|default(''),required=false) }}{{ field('instructions','Instructions',address.instructions|default(''),required=false) }}
+<button name="action" value="{{ 'edit' if address else 'add' }}">{{ _('Save' if address else 'Add address') }}</button>{% if address %}<button name="action" value="delete" formnovalidate>{{ _('Delete') }}</button>{% endif %}</form><hr>{% endfor %}{% endblock %}
