@@ -1,6 +1,28 @@
-# Project status — Phase 2 complete
+# Project status — Phase 3 implementation in progress
 
-Date: 2026-12-18. Branch: `phase-1`. Next chat: Phase 3 backend and bilingual functionality only.
+Date: 2026-12-18. Branch: `phase-1`. Phase 2 complete; finish Phase 3 backend and bilingual verification before Phase 4A.
+
+## Phase 3 implementation and blocker (2026-12-18)
+
+- Added Flask factory, PyMySQL transaction connection/retry layer, authentication and server-side role checks, localized catalog/customer/admin routes, persistent cart and exact ingredient quotation, simulated signed checkout, orders, catalog and inventory administration, supplier procurement, promotions and date-filtered reports. Added functional Jinja templates and Arabic gettext translations. These are implementation claims; native application behavior has not yet passed integration.
+- Added pinned runtime dependencies, private runtime principal grant preparation, local startup instructions in `BACKEND_SETUP.md`, 12 passing unit cases and 15 collected native integration cases. Ignored generated local credentials, uploaded media, virtual environment and caches.
+- Native `MySQL84` service confirmed running, server `8.4.11`, TCP `127.0.0.1:3306`, authenticated `finjan_setup@localhost`. Grants scoped to the two Finjan schemas were confirmed. Both contained 150 orders before the Phase 2 regression; afterward `finjan` retained 150 and `finjan_test` held 158 including disposable fixtures. Global `log_bin_trust_function_creators` remained 0.
+- The desktop is locked at Windows PIN entry, so the saved local DBeaver administrator connection cannot be activated. The private `instance/runtime-grants.sql` is generated, but native runtime users and privilege boundaries are unverified. No schema reset or global change was performed. A new smoke rebuild requires administrator enabling trigger creation before a test reset. The user was asked to unlock locally.
+
+Actual Phase 3 commands from the repository root and results:
+
+```powershell
+$website = '.\project-2304252-2304248-2304250-2304240\website'
+& "$website\.venv\Scripts\python.exe" -m pytest "$website\tests\database\test_phase2.py" -q
+& "$website\.venv\Scripts\python.exe" -m pytest "$website\tests\application\test_unit.py" -q
+& "$website\.venv\Scripts\python.exe" -m pytest "$website\tests\application\test_native.py" -x -q --tb=short
+```
+
+- Phase 2 native regression rerun: `164 passed in 34.72s`, exit 0.
+- Phase 3 unit tests: `12 passed in 0.19s`, exit 0. Python `compileall`, `pip check` and Flask route listing succeeded. All Jinja templates compiled, with English/Arabic authentication, direction, and error route tested without DB authentication. The Git candidate-file check scanned 54 files and found zero generated-credential/cache matches.
+- Phase 3 native integration: `1 error in 0.15s`, exit 1, stopped at first fixture: MySQL 1045, access denied for `finjan_test_app@localhost`. The 15 native cases were collected; route integration and restricted grants have not been validated. The current Phase 1 native smoke was not run because the required clean DDL rebuild is blocked.
+
+Phase 3 remains open. Implementation commit `cd35a386a5f086d2ae2971c82a1e583bb83fa7de` marks native verification pending. See `handoffs/phase-3.md` for the continuation and `BACKEND_SETUP.md` for safe completion commands. Do not start Phase 4A until all Phase 3 criteria pass.
 
 ## Completed
 
@@ -69,7 +91,7 @@ Representative EXPLAIN results on native seeded application data: the category/a
 
 Historical Phase 1 container evidence remains in Git commit `1c03fa5` and `handoffs/phase-1.md`. The native setup is now the current verified environment. The original `log_bin_trust_function_creators` value was 0 and temporary value 1 was required during scoped-account trigger creation. After all builds it was restored to 0 through the user's existing local DBeaver root connection and confirmed by a native CLI query. Both schemas retained 150 orders and 15 procedures. DBeaver's localhost database tree displayed `finjan` and `finjan_test`, with the application tables expanded.
 
-## Remaining work
+## Remaining work recorded at end of Phase 2 (historical)
 
 Phase 3 implements Flask, all customer/admin routes and services, least-privilege application SQL grants, authentication, authorization, parameterized queries, server-side quotation, bounded transaction retry, localization, functional semantic Jinja templates, and route/unit integration tests. The private application-account password is pending Phase 3. The local `.env` currently contains native example values and an application password placeholder.
 

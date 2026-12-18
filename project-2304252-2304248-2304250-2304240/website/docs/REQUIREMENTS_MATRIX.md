@@ -2,6 +2,24 @@
 
 Phases 1 and 2 verify the normalized schema, sample data and native MySQL database behavior. The remaining application, UI, integration and report evidence is assigned to later phases.
 
+## Phase 3 progress (implementation pending native acceptance)
+
+| Requirement | Implemented route or service | Remaining live evidence |
+|---|---|---|
+| A1 | Admin catalog, table-specific product/category/variant/group/option/supplier forms, recipe editor, upload | Catalog CRUD, configuration validation and upload round-trip through restricted native account |
+| A2 | Inventory thresholds, stock movement listing, adjustments and reorder | Native route-level threshold, adjustment, low-stock and reorder assertions |
+| A3 | Procurement receive/cancel via stored procedures | Native route receipt idempotency, cancellation and terminal permissions |
+| A4 | Promotion management | Native form creation/edit, invalid rules and usage through checkout |
+| A5 | Dated daily/monthly sales, customer and product ranking, pending orders and promo usage | Live filter reconciliation and Cairo date presentation |
+| C1 | Signup, login/logout, profile/password, saved addresses, language switch | Native authentication, lockout, session invalidation, account ownership and persistence |
+| C2 | Bilingual catalog search, filters, sort, pagination, product configuration availability | Native English/Arabic search, alternate availability and product detail |
+| C3 | Cart mutation and quote | Native cart rows, option validation, ownership and stale version |
+| C4 | Signed quote and checkout procedure using simulated payment | Native decline rollback, replay, exact shared inventory and promos |
+| C5 | History, order detail, cancellation and admin fulfillment | Native history, IDOR, allowed transitions and refund |
+| D2–D3 | Restricted grants script, parameterized SQL, server validation, transaction calls | Restricted account write denial, route integration, fresh native smoke. Phase 2 suite re-run: 164 passed. |
+
+Phase 3 unit verification: 12 passed. Native route suite collected 15 cases and stopped before the first case due to MySQL 1045 for the unprovisioned test principal. These application rows are pending; the Phase 2 verified evidence below remains historical and applicable to the unchanged schema.
+
 | Requirement | Schema and database logic | Planned route/screen and acceptance evidence | Phase 2 status |
 |---|---|---|---|
 | A1 Products | categories, products, product_variants, option_groups, product_options, recipes, inventory_items, suppliers; catalog locks, audit | Admin product and recipe CRUD, upload and bilingual edits | 64 bilingual products, 176 variants; catalog mutations and audit guards tested |
