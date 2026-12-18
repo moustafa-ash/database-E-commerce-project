@@ -1,12 +1,15 @@
 import re
+from datetime import timezone
+from decimal import Decimal
 from io import BytesIO
 from uuid import uuid4
 
 import pymysql
 import pytest
+from flask import template_rendered
 from PIL import Image
 
-from finjan import db
+from finjan import db, validation as v
 from conftest import csrf, post, sign_in
 
 
@@ -73,6 +76,7 @@ def test_cart_checkout_rollback_cancel(native,customer):
     assert post(client,"/en/cart",[("action","add"),("variant_id",331),("quantity",1),("option_id",3341)]).status_code==302
     body=client.get("/ar/cart").get_data(as_text=True)
     assert "&lt;script&gt;" in body and "<script>alert(1)" not in body
+    assert 'lang="ar" dir="rtl"' in body
     line=scalar(native,"SELECT cart_item_id FROM cart_items JOIN carts USING(cart_id) WHERE customer_id=%s AND variant_id=93",(uid,))["cart_item_id"]
     assert client.get(f"/en/product/9?line={line}").status_code==200
     assert client.get("/en/product/9?line=999999").status_code==404
@@ -95,12 +99,16 @@ def test_cart_checkout_rollback_cancel(native,customer):
     assert scalar(native,"SELECT quantity FROM stock WHERE inventory_item_id=1")==state
     success=post(client,"/en/checkout",dict(action="pay",quote=signed,payment="approve"))
     assert success.status_code==302
+    assert scalar(native,"SELECT quantity FROM stock WHERE inventory_item_id=1")["quantity"]==state["quantity"]-Decimal(277)
     assert post(client,"/en/checkout",dict(action="pay",quote=signed,payment="approve")).location==success.location
     assert client.get(success.location).status_code==200
+    order_id=int(success.location.rsplit("/",1)[-1])
+    assert scalar(native,"SELECT amount,status FROM payments WHERE order_id=%s",(order_id,))=={"amount":Decimal("309.75"),"status":"Paid"}
     assert client.get("/ar/orders").status_code==200
     assert client.get("/en/orders/1").status_code==404
     assert post(client,success.location,{}).status_code==302
     assert scalar(native,"SELECT quantity FROM stock WHERE inventory_item_id=1")==state
+    assert scalar(native,"SELECT status FROM payments WHERE order_id=%s",(order_id,))["status"]=="Refunded"
     assert post(client,"/en/cart",dict(action="clear")).status_code==302
     assert post(client,"/en/addresses",dict(action="delete",address_id=address)).status_code==302
 
@@ -165,18 +173,90 @@ def test_admin_catalog_and_management(native,admin):
     assert response.status_code==400
 
 
-def test_admin_reports_and_orders(native,admin):
+def test_admin_reports_and_orders(native,admin,customer):
     assert admin.get("/en/admin/orders").status_code==200
     for kind in ("daily","monthly","customers","products","pending","promos"):
         assert admin.get(f"/ar/admin/reports?kind={kind}&start=2026-07-01&end=2026-12-31").status_code==200
     assert admin.get("/en/admin/reports?kind=invalid").status_code==400
     assert admin.get("/en/admin/reports?start=invalid").status_code==400
-    row=scalar(native,"SELECT order_id FROM orders WHERE status='Placed' ORDER BY order_id LIMIT 1")
-    assert row
-    path=f"/en/admin/orders/{row['order_id']}"
+    client,email,_=customer
+    assert post(client,"/en/addresses",dict(action="add",zone_id=1,street="Order test",building="1")).status_code==302
+    address=scalar(native,"SELECT address_id FROM addresses JOIN users ON customer_id=user_id WHERE email=%s",(email,))["address_id"]
+    assert post(client,"/en/cart",dict(action="add",variant_id=571,quantity=1)).status_code==302
+    response=post(client,"/en/checkout",dict(action="quote",address_id=address))
+    assert response.status_code==200
+    signed=re.search(r'name="quote" value="([^"]+)"',response.get_data(as_text=True)).group(1)
+    result=post(client,"/en/checkout",dict(action="pay",quote=signed,payment="approve"))
+    assert result.status_code==302
+    path=f"/en/admin/orders/{result.location.rsplit('/',1)[-1]}"
     assert admin.get(path).status_code==200
     assert post(admin,path,{"status":"Delivered"}).status_code==409
-    assert post(admin,path,{"status":"Preparing"}).status_code==302
+    for status in ("Preparing","Ready","Out for Delivery","Delivered"):
+        assert post(admin,path,{"status":status}).status_code==302
+
+
+def test_report_results_reconcile_to_native_rows(native,admin):
+    with native.app_context():
+        dates=db.one("SELECT MIN(placed_at) first_order, MAX(placed_at) last_order FROM orders")
+    first=dates["first_order"].replace(tzinfo=timezone.utc).astimezone(v.CAIRO).date()
+    last=dates["last_order"].replace(tzinfo=timezone.utc).astimezone(v.CAIRO).date()
+    query={"start":first.isoformat(),"end":last.isoformat()}
+    bounds=v.date_range(query)
+    paid="p.status='Paid' AND o.status NOT IN ('Building','Cancelled') AND o.placed_at >= %s AND o.placed_at < %s"
+    with native.app_context():
+        expected=db.one(f"SELECT COUNT(*) n,COALESCE(SUM(p.amount),0) amount FROM orders o JOIN payments p USING(order_id) WHERE {paid}",bounds)
+        products=db.one(f"""SELECT SUM(i.quantity) n, SUM(i.quantity*(i.unit_price+COALESCE(x.extra,0))) amount
+            FROM orders o JOIN payments p USING(order_id) JOIN order_items i USING(order_id)
+            LEFT JOIN (SELECT order_item_id,SUM(price_delta) extra FROM order_item_options GROUP BY order_item_id) x USING(order_item_id)
+            WHERE {paid}""",bounds)
+        promos=db.one("""SELECT COUNT(*) n,COALESCE(SUM(r.discount_amount),0) amount FROM promo_redemptions r
+            JOIN orders o USING(order_id) WHERE o.status NOT IN ('Building','Cancelled')
+            AND r.redeemed_at >= %s AND r.redeemed_at < %s""",bounds)
+        pending=db.one("SELECT COUNT(*) n FROM supplier_orders WHERE status='Pending' AND created_at >= %s AND created_at < %s",bounds)
+    assert expected["n"]>0
+    captured=[]
+    def capture(sender,template,context,**extra):
+        captured.append(context.get("rows"))
+    def report(kind):
+        captured.clear()
+        with template_rendered.connected_to(capture,native):
+            response=admin.get("/ar/admin/reports",query_string={**query,"kind":kind})
+        assert response.status_code==200 and 'lang="ar" dir="rtl"' in response.get_data(as_text=True)
+        assert len(captured)==1
+        return captured[0]
+    for kind in ("daily","monthly","customers"):
+        rows=report(kind)
+        assert sum(row["order_count"] for row in rows)==expected["n"]
+        amount="total_spend" if kind=="customers" else "net_sales"
+        assert sum(row[amount] for row in rows)==expected["amount"]
+    rows=report("products")
+    assert sum(row["units_sold"] for row in rows)==products["n"]
+    assert sum(row["gross_revenue"] for row in rows)==products["amount"]
+    rows=report("promos")
+    assert sum(row["usage_count"] for row in rows)==promos["n"]
+    assert sum(row["total_discount"] for row in rows)==promos["amount"]
+    assert len(report("pending"))==pending["n"]
+
+
+def test_administrator_route_guards(native,admin):
+    anonymous=native.test_client()
+    for path in ("/en/admin/","/en/admin/manage/products","/en/admin/inventory","/en/admin/procurement",
+                 "/en/admin/reports","/en/admin/orders","/en/admin/orders/1","/en/admin/recipes/11",
+                 "/en/admin/inventory/1/movements"):
+        assert anonymous.get(path).status_code==302
+        assert post(anonymous,path,{}).status_code in (302,405)
+    assert admin.get("/en/admin/manage/stock_movements").status_code==404
+    assert admin.get("/en/admin/manage/products?id=999999").status_code==404
+    assert admin.get("/en/admin/recipes/999999").status_code==404
+    assert admin.get("/en/admin/inventory/999999/movements").status_code==404
+    assert admin.get("/en/admin/orders/999999").status_code==404
+    assert post(admin,"/en/admin/manage/products",dict(category_id=1,name_en="Draft",name_ar="مسودة",
+        description_en="Draft",description_ar="مسودة",product_type="Drink",is_active="1")).status_code==400
+    assert post(admin,"/en/admin/manage/promo_codes",dict(code=uuid4().hex,discount_type="Percentage",discount_value=101,
+        minimum_amount=0,usage_limit=2,per_user_limit=1,valid_from="2026-01-01T00:00",valid_until="2027-01-01T00:00",is_active="1")).status_code==400
+    assert post(admin,"/en/admin/inventory",dict(action="threshold",inventory_item_id=1,quantity=-1)).status_code==400
+    assert post(admin,"/en/admin/procurement",dict(action="receive",id=999999)).status_code==409
+    assert admin.post("/en/admin/manage/categories",data={"name_en":"Invalid"}).status_code==400
 
 
 @pytest.mark.parametrize("statement",[
@@ -189,6 +269,9 @@ def test_admin_reports_and_orders(native,admin):
     "DELETE FROM stock_movements WHERE 1=0",
     "DELETE FROM audit_log WHERE 1=0",
     "UPDATE supplier_orders SET status='Received' WHERE 1=0",
+    "UPDATE users SET role='Admin' WHERE 1=0",
+    "UPDATE users SET is_active=0 WHERE 1=0",
+    "SELECT order_id FROM finjan.orders LIMIT 1",
 ])
 def test_runtime_write_denied(native,statement):
     with native.app_context(), db.connect() as connection, connection.cursor() as cursor:

@@ -4,6 +4,7 @@ param(
     [switch]$Reset,
     [switch]$Smoke,
     [switch]$Seed,
+    [switch]$Reseed,
     [string]$MysqlExe,
     [string]$ServerHost = '127.0.0.1',
     [ValidateRange(1,65535)]
@@ -17,10 +18,13 @@ $Submission = Split-Path -Parent $Website
 if ($Smoke -and $Database -ne 'finjan_test') { throw 'Smoke fixtures require finjan_test.' }
 if ($Smoke -and $Seed) { throw 'Smoke and demo seed fixtures require separate clean builds.' }
 if ($Seed -and -not $PSBoundParameters.ContainsKey('Database')) { throw 'Select -Database finjan or finjan_test explicitly when loading demo data.' }
+if ($Reseed -and ($Database -ne 'finjan_test' -or -not $PSBoundParameters.ContainsKey('Database') -or $Reset -or $Smoke -or $Seed)) {
+    throw 'Reseed requires explicit -Database finjan_test and cannot be combined with other modes.'
+}
 $ddl = Join-Path $Submission 'database_DDL.sql'
 $dml = Join-Path $Submission 'database_DML.sql'
 if (-not (Test-Path -LiteralPath $ddl -PathType Leaf)) { throw 'database_DDL.sql is missing.' }
-if ($Seed -and -not (Test-Path -LiteralPath $dml -PathType Leaf)) { throw 'database_DML.sql is missing.' }
+if (($Seed -or $Reseed) -and -not (Test-Path -LiteralPath $dml -PathType Leaf)) { throw 'database_DML.sql is missing.' }
 if (-not $MysqlExe) {
     $client = Get-Command mysql.exe -ErrorAction SilentlyContinue
     if ($client) {
@@ -41,6 +45,18 @@ function Invoke-FinjanMysql {
     if ($LASTEXITCODE -ne 0) {
         throw "Native MySQL command failed (exit $LASTEXITCODE). Verify server, port, schema and login path '$LoginPath'."
     }
+}
+if ($Reseed) {
+    # Preserve the current schema and procedure grants while resetting disposable fixtures.
+    $tables = [regex]::Matches((Get-Content -Raw -Encoding UTF8 $ddl), '(?m)^CREATE TABLE ([a-z_]+) \(') |
+        ForEach-Object { $_.Groups[1].Value } | Sort-Object
+    $actual = Invoke-FinjanMysql "SELECT GROUP_CONCAT(TABLE_NAME ORDER BY TABLE_NAME) FROM information_schema.TABLES WHERE TABLE_SCHEMA='$Database' AND TABLE_TYPE='BASE TABLE';" $Database |
+        Select-Object -Last 1
+    if (-not $tables -or $actual -ne ($tables -join ',')) { throw 'Test schema tables differ from the project DDL. Verify ownership and rebuild the schema first.' }
+    $truncate = ($tables | ForEach-Object { "TRUNCATE TABLE $_;" }) -join "`n"
+    Invoke-FinjanMysql "SET FOREIGN_KEY_CHECKS=0;`n$truncate`nSET FOREIGN_KEY_CHECKS=1;" $Database
+    Invoke-FinjanMysql (Get-Content -Raw -Encoding UTF8 $dml) $Database
+    return
 }
 $create = "CREATE DATABASE $Database CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;"
 if ($Reset) { $create = "DROP DATABASE IF EXISTS $Database; $create" }

@@ -2,23 +2,23 @@
 
 Phases 1 and 2 verify the normalized schema, sample data and native MySQL database behavior. The remaining application, UI, integration and report evidence is assigned to later phases.
 
-## Phase 3 progress (implementation pending native acceptance)
+## Phase 3 verified native application acceptance
 
-| Requirement | Implemented route or service | Remaining live evidence |
+| Requirement | Implemented route or service | Native evidence |
 |---|---|---|
-| A1 | Admin catalog, table-specific product/category/variant/group/option/supplier forms, recipe editor, upload | Catalog CRUD, configuration validation and upload round-trip through restricted native account |
-| A2 | Inventory thresholds, stock movement listing, adjustments and reorder | Native route-level threshold, adjustment, low-stock and reorder assertions |
-| A3 | Procurement receive/cancel via stored procedures | Native route receipt idempotency, cancellation and terminal permissions |
-| A4 | Promotion management | Native form creation/edit, invalid rules and usage through checkout |
-| A5 | Dated daily/monthly sales, customer and product ranking, pending orders and promo usage | Live filter reconciliation and Cairo date presentation |
-| C1 | Signup, login/logout, profile/password, saved addresses, language switch | Native authentication, lockout, session invalidation, account ownership and persistence |
-| C2 | Bilingual catalog search, filters, sort, pagination, product configuration availability | Native English/Arabic search, alternate availability and product detail |
-| C3 | Cart mutation and quote | Native cart rows, option validation, ownership and stale version |
-| C4 | Signed quote and checkout procedure using simulated payment | Native decline rollback, replay, exact shared inventory and promos |
-| C5 | History, order detail, cancellation and admin fulfillment | Native history, IDOR, allowed transitions and refund |
-| D2–D3 | Restricted grants script, parameterized SQL, server validation, transaction calls | Restricted account write denial, route integration, fresh native smoke. Phase 2 suite re-run: 164 passed. |
+| A1 | Admin catalog, table-specific product/category/variant/group/option/supplier forms, recipe editor, upload | Native catalog creation/edit and recipe changes, invalid product activation, upload and retrieval, malformed upload rejection |
+| A2 | Inventory thresholds, stock movement listing, adjustments and reorder | Native threshold and adjustment routes, stock movement display, reorder, quantity checks and invalid threshold rejection |
+| A3 | Procurement receive/cancel via stored procedures | Real native route receipt idempotency, stock quantity reconciliation, cancellation and invalid order rejection |
+| A4 | Promotion management | Native promotion creation, invalid percentage rejection and correct signed discounted checkout |
+| A5 | Dated daily/monthly sales, customer and product ranking, pending orders and promo usage | Route results independently reconciled to paid payments, order lines, redemption and procurement facts at Cairo date boundaries |
+| C1 | Signup, login/logout, profile/password, saved addresses, language switch | Native authentication, failed-login lockout, password session invalidation, profile/address edits, locale persistence and address ownership rejection |
+| C2 | Bilingual catalog search, filters, sort, pagination, product configuration availability | Native English/Arabic catalog and product, search/filter requests, injection-safe validation, out-of-stock display and alternate configuration unit case |
+| C3 | Cart mutation and quote | Native cart creation/options, updates, validation, XSS escaping, ownership and stale version rejection |
+| C4 | Signed quote and checkout procedure using simulated payment | Native decline rollback, tampering rejection, replay, exact EGP 309.75 charge and 277 g coffee deduction with shared drink/bean recipes |
+| C5 | History, order detail, cancellation and admin fulfillment | Native history, IDOR, full allowed fulfillment sequence, invalid transition and cancellation with refund and stock restoration |
+| D2–D3 | Restricted grants script, parameterized SQL, server validation, transaction calls | Native smoke and 164 Phase 2 tests passed. Each restricted principal has seven public procedure EXECUTE grants with denied direct stock, order, role and cross-schema access. The Phase 3 suite also denies direct ledger and finalized-record mutations. |
 
-Phase 3 unit verification: 12 passed. Native route suite collected 15 cases and stopped before the first case due to MySQL 1045 for the unprovisioned test principal. These application rows are pending; the Phase 2 verified evidence below remains historical and applicable to the unchanged schema.
+Final native Phase 3 application suite: 33 passed (13 unit and 20 native integration cases), plus real HTTP 200 English/Arabic page checks. Phase 1 native smoke passed and Phase 2 regression passed 164 cases. Both schemas were cleanly reseeded and the original server setting was restored. The verified Phase 2 evidence below remains applicable to the unchanged physical schema. Final design, full browser testing, coverage and academic submission remain assigned to subsequent phases.
 
 | Requirement | Schema and database logic | Planned route/screen and acceptance evidence | Phase 2 status |
 |---|---|---|---|

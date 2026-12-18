@@ -1,28 +1,36 @@
-# Project status — Phase 3 implementation in progress
+# Project status — Phase 3 complete
 
-Date: 2026-12-18. Branch: `phase-1`. Phase 2 complete; finish Phase 3 backend and bilingual verification before Phase 4A.
+Date: 2026-12-18. Branch: `phase-1`. Phase 3 complete. Next chat: Phase 4A only, five standalone live bilingual design previews and mandatory user selection.
 
-## Phase 3 implementation and blocker (2026-12-18)
+## Phase 3 verified implementation (2026-12-18)
 
-- Added Flask factory, PyMySQL transaction connection/retry layer, authentication and server-side role checks, localized catalog/customer/admin routes, persistent cart and exact ingredient quotation, simulated signed checkout, orders, catalog and inventory administration, supplier procurement, promotions and date-filtered reports. Added functional Jinja templates and Arabic gettext translations. These are implementation claims; native application behavior has not yet passed integration.
-- Added pinned runtime dependencies, private runtime principal grant preparation, local startup instructions in `BACKEND_SETUP.md`, 12 passing unit cases and 15 collected native integration cases. Ignored generated local credentials, uploaded media, virtual environment and caches.
-- Native `MySQL84` service confirmed running, server `8.4.11`, TCP `127.0.0.1:3306`, authenticated `finjan_setup@localhost`. Grants scoped to the two Finjan schemas were confirmed. Both contained 150 orders before the Phase 2 regression; afterward `finjan` retained 150 and `finjan_test` held 158 including disposable fixtures. Global `log_bin_trust_function_creators` remained 0.
-- The desktop is locked at Windows PIN entry, so the saved local DBeaver administrator connection cannot be activated. The private `instance/runtime-grants.sql` is generated, but native runtime users and privilege boundaries are unverified. No schema reset or global change was performed. A new smoke rebuild requires administrator enabling trigger creation before a test reset. The user was asked to unlock locally.
+- Implemented Flask factory, PyMySQL connection/transaction/retry layer, authentication, ownership and role checks, localized catalog/customer/admin routes, persistent cart and exact ingredient quotes, simulated signed checkout, orders, catalog and inventory management, procurement, promotions and Cairo date-filtered reports. Semantic Jinja templates render English LTR and Arabic RTL content. Runtime dependencies and local startup instructions are in `BACKEND_SETUP.md`.
+- Resumed from the prior Phase 3 implementation `cd35a386a5f086d2ae2971c82a1e583bb83fa7de` after the local desktop administrator connection became accessible. Verified native MySQL84 `8.4.11`, TCP `127.0.0.1:3306`, authenticated project setup principal, the existing DBeaver `root@localhost` connection, original global `log_bin_trust_function_creators=0` and absence of both intended runtime user names. Temporarily enabled scoped trigger creation and ran only test-schema DDL rebuilds. Applied the ignored private runtime-grants file via DBeaver's native script runner and the user's MySQL 8.4.11 client home. Both app/test accounts authenticated. No development schema reset was performed.
+- Live application tests caught empty PyMySQL result tuples that could not be concatenated in Jinja. Fixed the database read model to always return a list and reuse one autocommit connection per app/request context. Dedicated procedure and mutation connections remain separate. Expanded the suite to 13 unit and 20 real native integration cases (33 total), including independent dated report reconciliation, exact EGP 309.75 checkout/payment, the shared 277 g coffee deduction/refund, invalid admin operations and direct runtime privilege denial. The admin-fulfillment test now creates its own placed order so it is repeatable.
+- Added a guarded, test-only `-Database finjan_test -Reseed` mode to restore disposable sample rows while preserving existing runtime grants. Both guards for missing explicit schema and development reseed rejected before any SQL. Final reseed retained seven public procedure EXECUTE grants per runtime account, and verified direct stock/order/role mutations and cross-schema SELECT are denied for each account. Both schemas have 150 orders and 15 routines after testing.
+- The user stopped desktop automation by pressing Escape. No further desktop actions were taken. The user subsequently restored `log_bin_trust_function_creators` through the existing authorized administrator connection. Native CLI confirmed the original value 0 and both schemas retained 150 orders and 15 routines. The native setting and test data are fully restored.
 
 Actual Phase 3 commands from the repository root and results:
 
 ```powershell
 $website = '.\project-2304252-2304248-2304250-2304240\website'
+& "$website\scripts\rebuild-db.ps1" -Database finjan_test -Reset -Smoke
+& "$website\scripts\rebuild-db.ps1" -Database finjan_test -Reset -Seed
 & "$website\.venv\Scripts\python.exe" -m pytest "$website\tests\database\test_phase2.py" -q
-& "$website\.venv\Scripts\python.exe" -m pytest "$website\tests\application\test_unit.py" -q
-& "$website\.venv\Scripts\python.exe" -m pytest "$website\tests\application\test_native.py" -x -q --tb=short
+& "$website\scripts\rebuild-db.ps1" -Database finjan_test -Reset -Seed
+# DBA applies the private runtime grants after the final DDL rebuild.
+& "$website\scripts\rebuild-db.ps1" -Database finjan_test -Reseed
+& "$website\.venv\Scripts\python.exe" -m pytest "$website\tests\application" -q
+& "$website\scripts\rebuild-db.ps1" -Database finjan_test -Reseed
 ```
 
-- Phase 2 native regression rerun: `164 passed in 34.72s`, exit 0.
-- Phase 3 unit tests: `12 passed in 0.19s`, exit 0. Python `compileall`, `pip check` and Flask route listing succeeded. All Jinja templates compiled, with English/Arabic authentication, direction, and error route tested without DB authentication. The Git candidate-file check scanned 54 files and found zero generated-credential/cache matches.
-- Phase 3 native integration: `1 error in 0.15s`, exit 1, stopped at first fixture: MySQL 1045, access denied for `finjan_test_app@localhost`. The 15 native cases were collected; route integration and restricted grants have not been validated. The current Phase 1 native smoke was not run because the required clean DDL rebuild is blocked.
+- Native Phase 1 smoke: `PASS: schema, stock, reorder, receipt, shared ingredients, checkout, rollback, replay, reports, refund` (exit 0, 26 tables, 16 views, 63 triggers, 15 routines).
+- Native Phase 2 regression: `164 passed in 39.46s` (exit 0).
+- Final Phase 3 application suite: `33 passed in 15.77s` (exit 0, no skips). The earlier first native application run before the read-model fix exposed an empty tuple template failure. A repeat against previously mutated fixtures exposed a test that relied on the seed Placed order; the test was replaced with its own checkout fixture. Final suite ran on a freshly reseeded test schema.
+- An actual short-lived local HTTP server using the development runtime principal returned HTTP 200 for `/en/`, `/ar/` and `/ar/product/9` with verified locale, direction or Arabic product content. Both development and test database principal checks returned the expected `@localhost` identity, 150 orders and seven public procedure EXECUTE grants. Four direct-write/cross-schema checks per account were denied. No development data was modified by test fixtures.
+- Flask registered 25 routes including the static endpoint, templates compiled, Python compilation passed and `pip check` returned `No broken requirements found`. Git scan checked 54 candidate tracked files for private generated credential values and ignored file paths, finding zero matches.
 
-Phase 3 remains open. Implementation commit `cd35a386a5f086d2ae2971c82a1e583bb83fa7de` marks native verification pending. See `handoffs/phase-3.md` for the continuation and `BACKEND_SETUP.md` for safe completion commands. Do not start Phase 4A until all Phase 3 criteria pass.
+Implementation, acceptance verification and environment cleanup are complete. See `handoffs/phase-3.md` and `BACKEND_SETUP.md`. Phase 4A is a separate design-only phase and must stop after showing five live bilingual previews for user selection.
 
 ## Completed
 

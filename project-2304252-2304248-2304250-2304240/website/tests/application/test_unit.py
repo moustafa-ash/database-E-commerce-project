@@ -77,6 +77,33 @@ def test_procedure_retries_same_arguments(monkeypatch):
     assert len(attempts)==3 and all(item==attempts[0] for item in attempts)
 
 
+def test_read_results_are_lists_and_connection_closes(app,monkeypatch):
+    from contextlib import contextmanager
+    opened=[]
+    class Cursor:
+        def execute(self,sql,params):
+            pass
+        def fetchall(self):
+            return ()
+    class Connection:
+        closed=False
+        @contextmanager
+        def cursor(self):
+            yield Cursor()
+        def close(self):
+            self.closed=True
+    def connect():
+        connection=Connection()
+        opened.append(connection)
+        return connection
+    monkeypatch.setattr(db,"connect",connect)
+    with app.app_context():
+        assert db.select("SELECT 1 WHERE FALSE")==[]
+        assert db.one("SELECT 1 WHERE FALSE") is None
+        assert len(opened)==1 and not opened[0].closed
+    assert opened[0].closed
+
+
 def test_alternate_configuration_stock(monkeypatch):
     from finjan import repository as repo, services
     monkeypatch.setattr(repo,"requirements",lambda _: [{"inventory_item_id":1,"required_quantity":Decimal(2),"quantity":Decimal(3)}])

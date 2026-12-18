@@ -16,6 +16,8 @@ $website = "$submission\website"
 
 The final command generates private local passwords and a Flask secret if missing, then writes the ignored files `website/.env` and `website/instance/runtime-grants.sql`. It uses separate application/test principals `finjan_app@localhost` and `finjan_test_app@localhost`. Inspect existing account ownership in the local administrator connection before creating accounts. Execute the generated SQL script in the authorized native MySQL administrator connection. Existing accounts are not automatically re-passworded. If an existing account has different credentials, resolve this locally with the database administrator.
 
+On the current native installation, both principals were provisioned using DBeaver's localhost root connection via the schema's **Tools → Execute script** command, selecting the ignored `runtime-grants.sql` file and the existing MySQL 8.4.11 client home at `D:\MySQL\MySQL Server 8.4`. This reads the private script from disk. Both users authenticate with the existing local `.env` values. Do not open a private grant script in a shared editor or print its contents.
+
 The grants allow fixed table-specific reads, catalog/customer/cart writes and stock threshold updates. Only the seven public transaction procedures may mutate finalized orders, stock quantities through movements, payments, promo redemption and supplier-order status. Direct writes to the historical ledger are intentionally unavailable. The setup principal remains reserved for setup and database regressions. The test principal is limited to the test database. Uploaded JPEG/PNG/WebP content is bounded and re-encoded to WebP in ignored `website/instance/uploads`.
 
 The local setup script explicitly opts into HTTP cookies for localhost in `.env`. Use HTTPS and secure cookies outside the development machine. Keep all secrets private. Never add the generated SQL file, .env or uploads to Git.
@@ -33,7 +35,7 @@ Visit http://127.0.0.1:5000/en/ and http://127.0.0.1:5000/ar/. Use the fictional
 
 Use native MySQL84. Check setup-account ownership and the previous global setting as documented in [DATABASE_DESIGN.md](DATABASE_DESIGN.md). The project test schema is disposable and must be freshly seeded prior to integration. Do not reset the development database for testing.
 
-The local administrator must temporarily set `log_bin_trust_function_creators=1` before the test DDL rebuild and restore the previous value afterward. The current observed value is 0. Dropping a schema also removes grants on its stored procedures. Apply the private runtime grant script after the final rebuild before integration, and reapply it after any subsequent rebuild.
+The local administrator must temporarily set `log_bin_trust_function_creators=1` before the test DDL rebuild and restore the previous value afterward. The original observed value was 0. Dropping a schema also removes grants on its stored procedures. Apply the private runtime grant script after the final DDL rebuild before integration, and reapply it after any subsequent DDL rebuild.
 
 From the repository root, after the administrator enables trigger creation:
 
@@ -52,8 +54,16 @@ Apply `website/instance/runtime-grants.sql` as the local administrator, then run
 & "$website\.venv\Scripts\python.exe" -m pytest "$website\tests\application" -q
 ```
 
-The application fixture explicitly selects and verifies the restricted `finjan_test_app` principal and `finjan_test`. It fails before creating fixture data if authentication fails. It does not use the development schema. After tests, rebuild and seed finjan_test, reapply runtime grants, and restore the original global setting. Verify both schemas and check that the development orders are preserved.
+The application fixture explicitly selects and verifies the restricted `finjan_test_app` principal and `finjan_test`. It fails before creating fixture data if authentication fails. It does not use the development schema. When the existing test schema matches the current DDL, reseed its disposable data while keeping triggers, stored procedures and privileges intact:
+
+```powershell
+& "$website\scripts\rebuild-db.ps1" -Database finjan_test -Reseed
+& "$website\.venv\Scripts\python.exe" -m pytest "$website\tests\application" -q
+& "$website\scripts\rebuild-db.ps1" -Database finjan_test -Reseed
+```
+
+The reseed mode requires an explicit `finjan_test` argument and verifies the base table names against the DDL before truncating them in the test session and loading DML again. It cannot be combined with other modes. Use a full DDL rebuild for schema changes. After the final rebuild restore the original server setting and verify both schemas and the preserved development orders.
 
 ## Current verification
 
-Phase 3 is blocked at local database administrator access. The runtime grant script has been generated but the two restricted users have not been provisioned or verified. The unit tests pass and the existing native Phase 2 database suite passes. The application route integration suite stopped on MySQL 1045 for the unprovisioned test account. The fresh native smoke rebuild remains pending. See [PROJECT_STATUS.md](PROJECT_STATUS.md) for measured results and the Phase 3 continuation handoff.
+The native Phase 1 smoke passed and the Phase 2 suite passed all 164 tests in 39.46 seconds. After the runtime accounts were provisioned, the final combined Phase 3 unit and native integration suite passed all 33 tests in 15.77 seconds on a fresh test seed. Both schemas were verified at 150 orders, 15 routines and seven public procedure EXECUTE grants per runtime account. Direct stock/order/role writes and cross-schema reads were denied for both accounts. The HTTP server smoke returned 200 with verified English LTR and Arabic RTL content for `/en/`, `/ar/`, and `/ar/product/9`. The test schema was reseeded after the final suite. The user restored the original global server setting and the native client confirmed value 0. See [PROJECT_STATUS.md](PROJECT_STATUS.md) for measured results.

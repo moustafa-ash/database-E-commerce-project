@@ -4,7 +4,7 @@ import random
 import time
 
 import pymysql
-from flask import current_app
+from flask import current_app, g
 
 PROCEDURES = {
     "checkout", "cancel_order", "update_order_status", "adjust_stock",
@@ -52,9 +52,17 @@ def transaction(actor=None):
 
 
 def select(sql, params=()):
-    with connect() as connection, connection.cursor() as cursor:
+    if "read_connection" not in g:
+        g.read_connection = connect()
+    with g.read_connection.cursor() as cursor:
         cursor.execute(sql, params)
-        return cursor.fetchall()
+        return list(cursor.fetchall())
+
+
+def close_read_connection(error=None):
+    connection = g.pop("read_connection", None)
+    if connection is not None:
+        connection.close()
 
 
 def one(sql, params=()):

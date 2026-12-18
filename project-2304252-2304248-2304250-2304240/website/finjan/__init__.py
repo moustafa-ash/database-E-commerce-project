@@ -9,7 +9,7 @@ from flask_login import LoginManager, current_user
 from flask_wtf.csrf import CSRFProtect, CSRFError
 from pymysql import MySQLError
 
-from .db import Invalid
+from .db import Invalid, close_read_connection
 from .accounts import load_user
 from . import routes, admin
 
@@ -49,6 +49,7 @@ def create_app(config=None):
     login.init_app(app)
     login.user_loader(load_user)
     CSRFProtect(app)
+    app.teardown_appcontext(close_read_connection)
 
     @app.url_value_preprocessor
     def locale(endpoint, values):
