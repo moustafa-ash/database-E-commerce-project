@@ -23,7 +23,7 @@ The Phase 3 backend implementation is `e8114cb5f06b23c0e528689f9548283dc5d75683`
 1. [The Roastery](http://127.0.0.1:8001/preview-1/) uses warm espresso tones, editorial serif lettering and a split latte photograph.
 2. [Midnight Brew](http://127.0.0.1:8001/preview-2/) uses cinematic black and copper, a glowing cold brew and dark product panels.
 3. [Daily Dose](http://127.0.0.1:8001/preview-3/) uses sunny yellow, blue display lettering, orange controls and a running cup mascot.
-4. [Bayt Al-Bun](http://127.0.0.1:8001/preview-4/) uses olive and ivory, Ruqaa headings, an animated open balcony, illustrated product slides and a searchable menu grid.
+4. [Bayt Al-Bun](http://127.0.0.1:8001/preview-4/) uses olive and ivory, Lalezar headings and Alexandria body text in Arabic, an animated open balcony, photorealistic product slides and a searchable menu grid.
 5. [Cloud Coffee](http://127.0.0.1:8001/preview-5/) uses a short sage banner, soft vanilla backgrounds and sidebar filtering on desktop.
 
 Port 8000 was occupied by another Python app. Preserve it. Check for the existing loopback server on 8001 before relaunching. From the submission folder the verified commands were:
@@ -41,9 +41,11 @@ The index and all five links returned HTTP 200. Final sequential Playwright run 
 
 ## Preview 4 revision for user review
 
-The user preferred Bayt Al-Bun and asked for revisions before implementation. Revision `6043f0a99f90600f2030aad7b43c1cba91a77d4d` supersedes the original framed arch. If approved, use the revised preview, including the nine matching product prints, open panoramic hero with independent animated sea highlights, gulls and steam, slideshow above the menu, suggestion row and rounded controls. Preserve keyboard navigation, RTL, pause controls and reduced motion. Include the four additional navigation destinations in both languages (طريقة التحضير، حكايتنا، أسئلة، تواصل معنا). Preserve the V60 calculator and localize the FAQ with actual zone data. Keep messaging explicitly simulated unless a destination and real sending are authorized. Use actual available products for featured items and avoid claims about co-purchases without data.
+The user preferred Bayt Al-Bun and asked for revisions before implementation. Revision `6043f0a99f90600f2030aad7b43c1cba91a77d4d` supersedes the original framed arch. If approved, use the open panoramic hero with independent animated sea highlights, gulls and steam, slideshow above the menu, suggestion row and rounded controls. Preserve keyboard navigation, RTL, pause controls and reduced motion. Include the four additional navigation destinations in both languages (طريقة التحضير، حكايتنا، أسئلة، تواصل معنا). Preserve the V60 calculator and localize the FAQ with actual zone data. Keep messaging explicitly simulated unless a destination and real sending are authorized. Use actual available products for featured items and avoid claims about co-purchases without data.
 
 The same verification commands above passed on the revision, with 20 browser scenarios and 14 unit/read-only native tests in 3.19s for pytest. Motion and pause checks passed in both languages. See DESIGN_PREVIEWS.md for nine-width checks, screenshots and limitations. No Phase 4B code was applied.
+
+The 19 December revision `c214495d897403c8d0f048f3128e6ada10c7ce91` keeps the animated illustration and replaces nine product prints with generated photorealistic examples on a sunlit seaside balcony. If approved, carry forward the Arabic Lalezar 400 headings and Alexandria body text, and the 1–4 cup slider with live recipe quantities and language switching. All 20 browser runs passed, as did 14 unit and read-only native tests in 2.43s. Pointer checks passed in both directions on mobile and desktop. See [verification and screenshots](../DESIGN_PREVIEWS.md).
 
 ## Implementation and acceptance
 
