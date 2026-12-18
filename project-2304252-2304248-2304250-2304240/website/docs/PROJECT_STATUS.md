@@ -1,8 +1,8 @@
 # Project status — Phase 4A complete
 
-Date: 2026-12-18. Branch: `phase-1`. **Preview 4, Bayt Al-Bun, revised for review.** The user prefers this direction and requested changes first. Phase 4B has not started.
+Date: 2026-12-19. Branch: `phase-1`. **Preview 4, Bayt Al-Bun, revised for review.** The user prefers this direction and requested changes first. Phase 4B has not started.
 
-The [revised preview](http://127.0.0.1:8001/preview-4/) includes an animated balcony, matching illustrated products, a popular picks slideshow, suggestions, rounded controls and four additional bilingual pages. The expanded browser suite passed 20 runs and the read-only catalog and unit checks passed 14 tests. See [revision evidence](DESIGN_PREVIEWS.md). Confirm the revised design before integrating it.
+The [revised preview](http://127.0.0.1:8001/preview-4/) pairs the animated illustrated balcony with nine photorealistic product images. Arabic uses Lalezar headings and Alexandria text. The bilingual V60 guide now uses a one-to-four-cup slider. The expanded browser suite passed 20 runs and the read-only catalog and unit checks passed 14 tests. See [revision evidence](DESIGN_PREVIEWS.md). Confirm the revised design before integrating it.
 
 ## Phase 4A verified previews
 

@@ -9,8 +9,14 @@ Each folder is a separate static entry point. Serve the **whole design-previews 
 | 1. The Roastery · Warm editorial split and latte photograph | [Open](http://127.0.0.1:8001/preview-1/) | [افتح](http://127.0.0.1:8001/preview-1/?lang=ar) | [Desktop](previews/1-en-desktop.jpg) · [Mobile](previews/1-ar-mobile.jpg) |
 | 2. Midnight Brew · Copper and black cold brew feature | [Open](http://127.0.0.1:8001/preview-2/) | [افتح](http://127.0.0.1:8001/preview-2/?lang=ar) | [Desktop](previews/2-en-desktop.jpg) · [Mobile](previews/2-ar-mobile.jpg) |
 | 3. Daily Dose · Yellow mascot, chunky blue type and orange buttons | [Open](http://127.0.0.1:8001/preview-3/) | [افتح](http://127.0.0.1:8001/preview-3/?lang=ar) | [Desktop](previews/3-en-desktop.jpg) · [Mobile](previews/3-ar-mobile.jpg) |
-| 4. Bayt Al-Bun · Animated Alexandrian balcony, illustrated picks and menu | [Open](http://127.0.0.1:8001/preview-4/) | [افتح](http://127.0.0.1:8001/preview-4/?lang=ar) | [Desktop](previews/4-en-desktop.jpg) · [Mobile](previews/4-ar-mobile.jpg) |
+| 4. Bayt Al-Bun · Animated balcony and seaside product shots | [Open](http://127.0.0.1:8001/preview-4/) | [افتح](http://127.0.0.1:8001/preview-4/?lang=ar) | [Desktop](previews/4-en-desktop.jpg) · [Mobile](previews/4-ar-mobile.jpg) · [Brew guide](previews/4-brew-ar.jpg) |
 | 5. Cloud Coffee · Compact sage banner with a category sidebar | [Open](http://127.0.0.1:8001/preview-5/) | [افتح](http://127.0.0.1:8001/preview-5/?lang=ar) | [Desktop](previews/5-en-desktop.jpg) · [Mobile](previews/5-ar-mobile.jpg) |
+
+## Bayt Al-Bun revision, 19 December 2026
+
+The [Arabic brewing guide](http://127.0.0.1:8001/preview-4/?lang=ar#brew) has a native slider for one to four cups. The recipe updates on input and retains the value when switching languages. Arabic uses the same font families as the [Mizaj stylesheet](https://mizajcoffee.online/assets/css/mizaj.css?v=18), with local Lalezar 400 headings and Alexandria body text and controls. The illustrated panorama remains unchanged.
+
+Repeated the commands below. The expanded `node tests/previews.cjs` passed all 20 runs, including keyboard controls, calculated amounts, language switching and Arabic font checks. Pytest returned 14 passed in 2.43s and both schemas retained 150 orders. One-off local Chrome checks with the same NODE_PATH ran `node instance/bay-check.cjs` across seven screens in both languages at nine widths with no horizontal spill or reported axe violations at 1440. `node instance/brew-drag.cjs` checked the sequence 1 → 2 → 3 → 4 → 2 → 1 at 390 and 1049 pixels in Arabic and English with all three quantities correct.
 
 ## Bayt Al-Bun revision, 18 December 2026
 
@@ -71,7 +77,7 @@ Get-Service MySQL84
 
 ## Local asset sources
 
-The 23 WebP files are original preview artwork generated with OpenAI image generation on 18 December 2026. The original three sheets contained photographic banners, illustrations and nine product stills. For the revision the original Alexandria print guided a new panoramic cover and nine illustrated products under `images/bayt/`. FFmpeg exported the individual WebPs. The cup favicon, interface line icons and animated SVG layers were authored for this project.
+The 23 WebP files are original preview images generated with OpenAI image generation on 18–19 December 2026. The original three sheets contained photographic banners, illustrations and nine product stills. The original Alexandria print guided the panoramic cover. On 19 December three new triptychs replaced Preview 4’s illustrated products under `images/bayt/` with nine photorealistic 720×720 WebPs exported by FFmpeg. These are simulated café scenes. The cup favicon, interface line icons and animated SVG layers were authored for this project.
 
 Local WOFF2 files came from the Fontsource npm packages. Each is distributed under SIL OFL 1.1 with the corresponding copyright and license text in [fonts](../design-previews/fonts/).
 

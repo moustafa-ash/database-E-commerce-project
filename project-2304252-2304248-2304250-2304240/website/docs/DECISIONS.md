@@ -1,5 +1,7 @@
 # Decisions
 
+- 2026-12-19. Preview 4 keeps the drawn balcony hero. The product shots use photorealistic generated seaside imagery in the same palette. Reuse the local Lalezar 400 and Alexandria variable fonts for the Arabic headings and body respectively, matching Mizaj’s public CSS. Native range input supports RTL, touch and keyboard brewing adjustments.
+
 - Preview 4 revisions stay isolated in the static preview. Preserve the open Alexandria panorama and matching illustrations, reduced-motion and manual controls, recommendations, V60 guide, story, FAQs and contact page if approved. Recommendations are curated because the seeded demo subset has no paired purchases. The contact form is a local preview with no verified external destination. No backend change was requested.
 
 - Phase 4A keeps five independent static entry points under `website/design-previews` with shared local assets, catalog and mock logic. A cart is isolated by direction, language is carried by the URL, and checkout and admin actions are simulated. The gallery uses loopback port 8001 because an existing service owns 8000. See [verification and design options](DESIGN_PREVIEWS.md). No production direction is selected until the user explicitly chooses one. Preserve server authority for pricing, stock, state and permissions in Phase 4B.

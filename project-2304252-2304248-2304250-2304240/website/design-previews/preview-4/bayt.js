@@ -20,9 +20,9 @@ function info(page,t,btn,picture,zones,money) {
     ${btn('product/33',t('Try our house blend','جرّب خلطة الدار'))}`)
   if (page==='brew') return spread(picture(25),`
     <h2>${t('A V60 at home','قهوة مقطّرة في البيت')}</h2>
-    <label>${t('How many cups?','هتحضّر كام فنجان؟')}
-      <select id="cups">${[1,2,3,4].map(n=>`<option value="${n}">${n}</option>`).join('')}</select>
-    </label>
+    <label for="cups">${t('How many cups?','هتحضّر كام فنجان؟')}</label>
+    <input id="cups" type="range" min="1" max="4" step="1" value="${cups}">
+    <div class="cup-scale" aria-hidden="true">${[1,2,3,4].map(n=>`<span>${n}</span>`).join('')}</div>
     <ol>
       <li>${t('Rinse the paper filter in the dripper with hot water. Discard the rinse water.','اشطف الفلتر الورقي في القمع بمياه سخنة، وبعدها فضّي المياه.')}</li>
       <li>${t('Add','ضيف')} <strong id="grounds">15</strong> ${t('g of medium-ground coffee. Level the bed.','جرام بن مطحون وسط وسوّي سطح البن.')}</li>
@@ -53,16 +53,17 @@ function info(page,t,btn,picture,zones,money) {
 
 let message = '', topic = 0, cups = 1
 function setupInfo(t) {
-  const select = document.querySelector('#cups')
-  if (select) {
-    select.value = cups
-    select.onchange = () => {
-      cups = Number(select.value)
+  const slider = document.querySelector('#cups')
+  if (slider) {
+    slider.oninput = () => {
+      cups = slider.valueAsNumber
+      slider.style.setProperty('--fill', `${(cups-1)*100/3}%`)
+      document.querySelectorAll('.cup-scale span').forEach((n,i)=>n.classList.toggle('active',i+1===cups))
       document.querySelector('#grounds').textContent = cups*15
       document.querySelector('#bloom').textContent = cups*45
       document.querySelector('#water').textContent = cups*250
     }
-    select.onchange()
+    slider.oninput()
   }
   const form = document.querySelector('#message')
   if (!form) return
