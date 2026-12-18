@@ -47,6 +47,8 @@ The same verification commands above passed on the revision, with 20 browser sce
 
 The 19 December revision `c214495d897403c8d0f048f3128e6ada10c7ce91` keeps the animated illustration and replaces nine product prints with generated photorealistic examples on a sunlit seaside balcony. If approved, carry forward the Arabic Lalezar 400 headings and Alexandria body text, and the 1–4 cup slider with live recipe quantities and language switching. All 20 browser runs passed, as did 14 unit and read-only native tests in 2.43s. Pointer checks passed in both directions on mobile and desktop. See [verification and screenshots](../DESIGN_PREVIEWS.md).
 
+The user requested a side-by-side hero choice. Commit `508eec1b43320dfcfad18c26b287a92ec95ff3de` adds the [animated photographic balcony](http://127.0.0.1:8001/preview-4/?hero=photo&lang=ar) while preserving the [default illustration](http://127.0.0.1:8001/preview-4/?lang=ar) saved at `154b405`. For Bayt Al-Bun specify which hero to carry forward in the selection. The photographic option is a generated still with animated reflections, gulls and steam. Both variants passed browser checks, including four photo-specific cases. See [comparison evidence](../DESIGN_PREVIEWS.md).
+
 ## Implementation and acceptance
 
 1. Translate the chosen direction into shared CSS variables, reusable semantic Jinja components, local fonts, icons and responsive layouts. Preserve its typography, artwork, palette, interaction hierarchy, RTL composition and distinctive menu structure. Reuse suitable original WebPs and font licenses. Supply and inspect the complete 64 product and eight category images at the seeded static paths from SEED_DATA.md. Document image provenance and retain support for safe uploaded images.
