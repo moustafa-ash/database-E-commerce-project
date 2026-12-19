@@ -1,0 +1,78 @@
+# Phase 6 submission verification
+
+Baseline: phase-1, 44151a3 (Phase 5 handoff). This record distinguishes fresh Phase 6 checks from the earlier complete Phase 5 regression in [PHASE5_VERIFICATION.md](PHASE5_VERIFICATION.md).
+
+## Fresh environment
+
+The initial native client returned error 2003 (10061), with MySQL84 stopped. The attempted service start failed with service-control access denied. The user then started the existing service. The authenticated native query returned MySQL **8.4.11**, `finjan_setup@localhost`, global `log_bin_trust_function_creators=0` and 150 orders in both schemas. Both schemas had 26 base tables and 16 views. The test schema had 63 triggers and 15 routines. Grant inspection confirmed the setup account has database-specific privileges for finjan and finjan_test. Binary logging is enabled.
+
+Created an isolated local clone in ignored `.phase6-fresh/` inside the project directory from the verified Phase 5 branch, with the new report and README added locally for the reproduction. From its lowercase submission folder, ran:
+
+```powershell
+python -m venv website\.venv
+& .\website\.venv\Scripts\python.exe -m pip install -r website\requirements.txt -r website\requirements-test.txt
+& .\website\.venv\Scripts\python.exe -m pip check
+& .\website\.venv\Scripts\python.exe website\scripts\compile-translations.py
+& .\website\.venv\Scripts\python.exe website\scripts\prepare-runtime.py
+npm install --prefix website\instance --no-save --ignore-scripts --no-fund --no-audit playwright@1.65.0-alpha-2026-10-30 axe-core@4.10.3
+```
+
+Dependency installation and translation compilation completed with exit 0. pip check returned `No broken requirements found.` The Playwright and axe-core package versions matched the documented pins. The existing private runtime configuration was reused within the ignored fresh checkout, and the ignored grants script was generated. No native credential is included in the package.
+
+## Bilingual screen evidence
+
+Phase 6 used the real, existing isolated test application at 127.0.0.1:5001. Before requests the test server verified `finjan_test` and the restricted test account; each captured route verified its schema response header, HTTP 200 and expected HTML direction. Using seeded fictional customer and administrator accounts, Chromium captured 23 screens per language at 1440×900 (46 total, exit 0). The test-only server stopped afterward. The new captures are in [phase6/](phase6/). Earlier Phase 4B and Phase 5 images provide the real purchase/cart/delivery and original design evidence. The report references both sets and the physical SVG ERD.
+
+## Submission traceability
+
+| Academic requirement | Report and screen evidence |
+|---|---|
+| A1 Products | Business requirements, physical catalog/recipe schema and bilingual admin catalogue, product editor, categories, variants, groups, options, suppliers and recipe editor. |
+| A2 Stock | Shared-recipe inventory, movement ledger, low-stock thresholds, inventory and procurement screens. |
+| A3 Supplier orders | Transactions and concurrency, stock movements and procurement receipt list. |
+| A4 Promo codes | Promotion schema and rules, management and usage reports, signed customer checkout. |
+| A5 Reports | Views and dated reconciliation, daily/monthly, customers, best sellers, pending supplier orders and promo usage. |
+| C1 Account | Signup, login, profile, password, addresses and recorded logout regression. |
+| C2 Search | Home, admin and customer catalogue, product configuration and availability. |
+| C3 Cart | Persistent cart and configurable drink/bean pages. |
+| C4 Checkout | Signed quote/payment flow, transaction and order detail screenshots. |
+| C5 Orders | Customer order list and detail, admin fulfillment list/detail and cancellation evidence. |
+| D1 Normalization | ERD, all 26 physical table definitions, cardinalities, candidate keys/FDs and 1NF–3NF/BCNF assessment. |
+| D2 Constraints | Exact DDL, indexes, trigger overview and native constraint/regression evidence. |
+| D3 Transactions | Checkout, cancellation, receipt, adjustment and procurement algorithms with concurrency and rollback results. |
+
+## Academic report and remaining checks
+
+The editable report at the submission root contains all 26 physical schemas directly transcribed from DDL, keys and FDs, normalization, ERD cardinalities, the business rules, integrity and transactions, reporting, localization and security, and bilingual customer/admin screenshots. Every member ID is present; names, roles and actual contributions await the group. The report was printed with headless Chrome. The first print showed pagination overflow in screenshot sections; adjusting the print heights fixed it. The expanded 71-page PDF was printed with exit 0 and no short spill pages. All pages were rendered with pdftoppm and visually reviewed in contact sheets. A separate print from the fresh checkout also exited 0 with 71 pages and 82 resolved local image references.
+
+## Independent fresh-checkout regression against the installed DDL
+
+The following command was run from the isolated checkout's lowercase submission folder using newly installed pinned Python/browser dependencies:
+
+```powershell
+$env:NODE_PATH=(Resolve-Path website\instance\node_modules).Path
+$env:FINJAN_SCREENSHOTS=(Join-Path (Get-Location) 'website\instance\phase6-gate-captures')
+& .\website\.venv\Scripts\python.exe website\scripts\verify.py
+```
+
+Actual final result `Phase 5 verification passed`, exit 0 (the gate retains its original name). The already installed DDL matched the physical object names in source, and `-SmokeExisting` plus repeated guarded `-Reseed` exercised disposable fixtures. The measured results are:
+
+| Check | Phase 6 actual result |
+|---|---|
+| Native SQL smoke | PASS: schema, stock, reorder, receipt, shared ingredients, checkout, rollback, replay, reports, refund |
+| Database suite | 164 passed in 74.47s |
+| Application suite | 58 passed in 39.97s |
+| Backend coverage | 95.31% (854/896 statements, floor 85%) |
+| Dependencies / source checks | pip check, Ruff lint and 15 formatted files, Node test syntax passed |
+| English/Arabic desktop | 103 checks per language, axe spot checks clean |
+| English/Arabic tablet | 69 checks per language, axe spot checks clean |
+| English/Arabic mobile | 67 checks per language, axe spot checks clean |
+| Total | Six scenarios, 478 checks, zero reported axe violations in the included checks |
+
+The native gate confirmed all 26 tables, 16 views, 63 triggers and 15 routines in both schemas, both restricted runtime identities and seven public procedure grants each. It returned `Verified final test seed, unchanged development checksums, and original global setting`; every development table checksum matched. The test schema was reseeded to 150 orders, 64 products and eight categories, the isolated server stopped and the original global value remained 0. Gate captures stayed in the ignored fresh-checkout instance folder; the 46 academic captures are retained separately. The development review server was then started on loopback port 5000, and both `/en/` and `/ar/` returned HTTP 200 with their expected directions.
+
+The report was updated with these actual results and regenerated from the isolated checkout. The final PDF retained all 71 pages and 82 resolved image references; extracted text changed solely on page 31, which was rendered and visually inspected. Submission package contains README, report.pdf and editable HTML/CSS, DDL, DML and website with original and added evidence.
+
+**Fresh native DDL/rebuild status:** still pending the authorized administrator setting. The setup account cannot change global settings and the server has binary logging. No destructive DDL reset was performed. The original setting must be restored to 0 after the actual fresh rebuild, runtime procedure grants must be re-applied and the complete gate repeated against the newly created test schema. The independently repeated gate above establishes the current source and installed native database behavior.
+
+**Private GitHub submission:** the explicitly requested empty repository was created in the authenticated account and independently verified via GitHub metadata as private (size 0, account has admin/push permissions). Local origin is set to [moustafa-ash/project-2304252-2304248-2304250-2304240](https://github.com/moustafa-ash/project-2304252-2304248-2304250-2304240). The package upload awaits fresh verification.

@@ -1,5 +1,9 @@
 # Requirement traceability
 
+## Phase 6 submission
+
+The submission-root academic report (editable HTML/CSS and PDF) and README now cover the original A1–A5, C1–C5 and D1–D3 requirements. See the [Phase 6 record](PHASE6_VERIFICATION.md) for the requirement-to-report/screen mapping, fresh-checkout reproduction evidence, actual verification status and any remaining blockers. Phase 6 added 46 native screenshots covering previously uncaptured account, administration and reporting pages in both languages.
+
 ## Phase 5 — final application verification
 
 All academic feature requirements A1–A5 and C1–C5 are implemented and verified against native MySQL with the approved bilingual UI. The complete native and browser evidence, including statement coverage, is in [PHASE5_VERIFICATION.md](PHASE5_VERIFICATION.md). Phase 6 will assemble the final academic report and submission.

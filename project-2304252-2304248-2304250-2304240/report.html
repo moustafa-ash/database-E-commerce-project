@@ -1,0 +1,400 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Finjan — Academic Project Report</title><link rel="stylesheet" href="report.css"></head><body><section class="page cover"><h1>Finjan</h1>
+<p class="eyebrow">E-commerce order processing system</p>
+<p class="subtitle">A bilingual coffee store and<br>recipe-based inventory database</p>
+<img class="hero" src="website/finjan/static/images/hero.webp" alt="Alexandria coffee store photographic balcony hero">
+<p><strong>Introduction to Database Systems</strong><br>Fall 2026 · Alexandria National University<br>Faculty of Engineering</p>
+<p>Course instructor: Dr. Yasser Fouad<br>Teaching assistants: Eng. Abdallah Elsayed, Eng. Basem Hesham, Eng. Danny Hossam</p>
+<p><strong>Group 2304252-2304248-2304250-2304240</strong></p>
+<p class="small">Academic project report · English documentation with Arabic and English interface evidence</p>
+</section>
+<section class="page "><h1>Team and report overview</h1>
+<p>Each member must confirm their own name, role and contribution before academic submission. The following fields remain editable in the report source.</p>
+<table><thead><tr><th>Student ID</th><th>Name</th><th>Role</th><th>Actual contribution</th></tr></thead><tbody><tr><td>2304252</td><td>[Enter name]</td><td>[Enter role]</td><td>[Enter actual work]</td></tr><tr><td>2304248</td><td>[Enter name]</td><td>[Enter role]</td><td>[Enter actual work]</td></tr><tr><td>2304250</td><td>[Enter name]</td><td>[Enter role]</td><td>[Enter actual work]</td></tr><tr><td>2304240</td><td>[Enter name]</td><td>[Enter role]</td><td>[Enter actual work]</td></tr></tbody></table>
+<h2>Abstract</h2><p>Finjan implements an e-commerce order processing system for a single Alexandria coffee store. Its MySQL relational design models products and options, shared measured ingredients, persistent carts, historical orders, payment simulation, supplier procurement and promotions. A Flask web interface provides English and Arabic versions of each core customer and administrator workflow. InnoDB transactions and constraints enforce correctness during checkout, receipt, cancellation and concurrent inventory operations.</p>
+<h2>Report structure</h2>
+<ol><li>Domain, business rules and academic requirements</li><li>Entity relationships, physical schema, keys and normalization</li><li>Integrity constraints, transactional operations and inventory</li><li>Application architecture, security, bilingual UI and reporting</li><li>Verification evidence, traceability and screen gallery</li></ol>
+<h2>Academic source</h2><p>Alexandria National University, Faculty of Engineering, <em>Introduction to Database Systems — Project, Fall 2026</em>, one-page assignment, Dr. Yasser Fouad. A1–A5, C1–C5 and D1–D3 are the acceptance criteria used throughout this report.</p>
+</section>
+<section class="page "><h1>Business requirements</h1>
+<h2>Store assumptions</h2><p>Finjan serves one Alexandria branch in EGP and sells prepared hot/iced coffee, espresso, specialty drinks, beans, flavored coffee, non-coffee drinks and equipment. Drinks are configurable by size, milk, sugar and extras. Bean bags have weight and grind choices. Each product has one category; a variant has its own SKU and price. Each inventory item has a current supplier and a unit of measure. Delivery zones determine fees and time windows. Customers manage addresses, and staff manage suppliers and delivery fulfillment.</p>
+<p>Only administrators and customers sign in. Payments are simulated, with no card collection. A single promo can discount the item subtotal. Orders follow Placed → Preparing → Ready → Out for Delivery → Delivered, or cancellation while Placed. Pending supplier orders can be received or cancelled. Terminal states are protected.</p>
+<h2>Administrative requirements</h2>
+<table><thead><tr><th>ID</th><th>Required operation</th><th>Implementation</th></tr></thead><tbody><tr><td>A1</td><td>Add/update products</td><td>Bilingual catalog, categories, variants, images, recipes and options.</td></tr><tr><td>A2</td><td>Track and reorder stock</td><td>Shared ingredient stock, thresholds, low-stock view, movements and reorders.</td></tr><tr><td>A3</td><td>Confirm supplier arrival</td><td>Receipt transaction records one movement and increments stock.</td></tr><tr><td>A4</td><td>Manage promotion codes</td><td>Fixed or percentage, dates, limits and eligibility.</td></tr><tr><td>A5</td><td>Reports</td><td>Daily/monthly sales, customers, best sellers, pending suppliers and promo usage.</td></tr></tbody></table>
+<h2>Seed catalogue</h2><p>64 bilingual products, 176 variants, eight categories and 40 measured inventory items support the complete demonstration. There are two administrator accounts, 15 customers, eight suppliers, six delivery zones, 10 promotions, 25 supplier orders and 150 historical orders across six months.</p>
+</section>
+<section class="page "><h1>Customer and data requirements</h1><table><thead><tr><th>ID</th><th>Required operation</th><th>Implementation</th></tr></thead><tbody><tr><td>C1</td><td>Account</td><td>Signup, login, logout, profile, password and saved addresses.</td></tr><tr><td>C2</td><td>Search/browse</td><td>English/Arabic keyword search, category, price, sort, pagination and availability; shared admin search.</td></tr><tr><td>C3</td><td>Manage shopping cart</td><td>Persistent per-customer cart; quantities, notes and independent variant/option lines.</td></tr><tr><td>C4</td><td>Checkout/pay/promo</td><td>Server quote, eligible promo, delivery and simulated approval/decline.</td></tr><tr><td>C5</td><td>Past orders</td><td>History, detail, tracking and eligible cancellation.</td></tr><tr><td>D1</td><td>At least 3NF</td><td>26 relations, functional dependencies and candidate-key analysis.</td></tr><tr><td>D2</td><td>Database integrity</td><td>PK, FK, CHECK, UNIQUE, NOT NULL, ENUM, defaults and triggers.</td></tr><tr><td>D3</td><td>Atomic transactions</td><td>Checkout, stock changes, procurement and order state routines.</td></tr></tbody></table>
+<h2>Example purchase</h2><p>A customer selects a large iced latte with oat milk and extra shot, adds a 250 g bag of house blend and chooses a delivery address. A signed quote authorizes the displayed subtotal, discount and delivery fee. Payment failure leaves checkout effects rolled back. Successful checkout creates immutable price/name snapshots, deducts exactly 277 g shared espresso beans, records a Paid payment and clears the cart. The customer can track the order.</p>
+<div class="callout"><strong>Verified purchase arithmetic</strong><br>EGP 335.00 subtotal − EGP 50.25 BREW15 + EGP 25.00 delivery = <strong>EGP 309.75</strong>.</div>
+</section>
+<section class="page "><h1>Entity relationship diagram</h1><figure><img class="erd" src="website/docs/erd.svg" alt="Physical 26-entity ERD and 36 foreign key relationships"><figcaption>Figure 1. DDL-derived ERD. Editable Mermaid and full-resolution SVG/PNG are included under website/docs/.</figcaption></figure></section>
+<section class="page "><h1>Cardinalities and relationships</h1><table><thead><tr><th>Domain</th><th>Relationship and cardinality</th></tr></thead><tbody><tr><td>Accounts</td><td>User 1 : 0..1 customer profile. Customer 1 : 1 cart, 1 : many addresses/orders. Each address belongs to one zone.</td></tr><tr><td>Catalog</td><td>Category 1 : many products. Product 1 : many variants and groups. Group 1 : many options.</td></tr><tr><td>Recipes</td><td>Variant many : many ingredient through recipe_items. Variant + option many : many ingredient through option_recipe_items.</td></tr><tr><td>Stock</td><td>Supplier 1 : many inventory items; item 1 : 1 stock row, 1 : many movements and procurement orders.</td></tr><tr><td>Procurement</td><td>Each supplier order belongs to one supplier and ingredient, is created by one user, and has zero or one receipt movement.</td></tr><tr><td>Shopping cart</td><td>Cart 1 : many cart lines; configured line many : many options through cart_item_options.</td></tr><tr><td>Customer order</td><td>Order 1 : many lines; line many : many options via order_item_options. A committed order has one payment and zero or one promo redemption.</td></tr><tr><td>Promotions</td><td>Promo 1 : many redemptions; each redemption links to one order. Orders may have many ledger rows.</td></tr><tr><td>Audit</td><td>Each movement has one actor. An audit event may have an actor; it independently stores an entity identity and changes.</td></tr></tbody></table>
+<h2>Existence and history</h2><p>The database uses mandatory foreign keys for core ownership and catalog references. A nullable ledger origin distinguishes Adjustment, Sale, Cancellation and Receipt. Historical supplier selection, product/variant names, option surcharges, addresses and fees preserve the state of an actual event. Deletion and terminal-state triggers protect finalized history. Generated conditional unique keys allow only one default per group and one pending procurement per ingredient.</p>
+</section>
+<section class="page schema"><h1>Physical schema 1 / 14</h1><p class="small">Physical relational schema and data dictionary. Types, keys, constraints, defaults and indexes are transcribed directly from the submitted DDL.</p><h3>users</h3><p>Account authentication, roles, preferences and session invalidation.</p><pre>    user_id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    email VARCHAR(254) NOT NULL UNIQUE CHECK (CAST(email AS BINARY) = CAST(LOWER(TRIM(email)) AS BINARY) AND CHAR_LENGTH(email) &gt; 3),
+    password_hash VARCHAR(255) NOT NULL CHECK (password_hash LIKE &#x27;$argon2id$%&#x27;),
+    role ENUM(&#x27;Admin&#x27;,&#x27;Customer&#x27;) NOT NULL DEFAULT &#x27;Customer&#x27;,
+    preferred_locale ENUM(&#x27;en&#x27;,&#x27;ar&#x27;) NOT NULL DEFAULT &#x27;en&#x27;,
+    is_active BOOLEAN NOT NULL DEFAULT TRUE CHECK (is_active IN (0,1)),
+    failed_logins INT UNSIGNED NOT NULL DEFAULT 0,
+    locked_until DATETIME(6),
+    session_version INT UNSIGNED NOT NULL DEFAULT 0,
+    created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+    updated_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6)
+</pre><h3>customer_profiles</h3><p>Customer contact details, keyed by user identity.</p><pre>    user_id BIGINT UNSIGNED PRIMARY KEY,
+    first_name VARCHAR(80) NOT NULL CHECK (CHAR_LENGTH(TRIM(first_name)) &gt; 0),
+    last_name VARCHAR(80) NOT NULL CHECK (CHAR_LENGTH(TRIM(last_name)) &gt; 0),
+    phone VARCHAR(30) NOT NULL CHECK (CHAR_LENGTH(TRIM(phone)) &gt; 0),
+    created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+    updated_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+    FOREIGN KEY (user_id) REFERENCES users(user_id)
+</pre></section>
+<section class="page schema"><h1>Physical schema 2 / 14</h1><p class="small">Physical relational schema and data dictionary. Types, keys, constraints, defaults and indexes are transcribed directly from the submitted DDL.</p><h3>delivery_zones</h3><p>Bilingual delivery areas, fees and estimated time.</p><pre>    zone_id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    name_en VARCHAR(100) NOT NULL UNIQUE CHECK (CHAR_LENGTH(TRIM(name_en)) &gt; 0),
+    name_ar VARCHAR(100) NOT NULL UNIQUE CHECK (CHAR_LENGTH(TRIM(name_ar)) &gt; 0),
+    fee DECIMAL(10,2) NOT NULL CHECK (fee &gt;= 0),
+    min_minutes SMALLINT UNSIGNED NOT NULL CHECK (min_minutes &gt; 0),
+    max_minutes SMALLINT UNSIGNED NOT NULL,
+    is_active BOOLEAN NOT NULL DEFAULT TRUE CHECK (is_active IN (0,1)),
+    created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+    updated_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+    CHECK (max_minutes &gt;= min_minutes)
+</pre><h3>addresses</h3><p>Saved delivery address owned by a customer.</p><pre>    address_id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    customer_id BIGINT UNSIGNED NOT NULL,
+    zone_id BIGINT UNSIGNED NOT NULL,
+    street VARCHAR(200) NOT NULL CHECK (CHAR_LENGTH(TRIM(street)) &gt; 0),
+    building VARCHAR(50) NOT NULL CHECK (CHAR_LENGTH(TRIM(building)) &gt; 0),
+    apartment VARCHAR(50),
+    instructions VARCHAR(500),
+    created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+    updated_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+    FOREIGN KEY (customer_id) REFERENCES customer_profiles(user_id),
+    FOREIGN KEY (zone_id) REFERENCES delivery_zones(zone_id)
+</pre></section>
+<section class="page schema"><h1>Physical schema 3 / 14</h1><p class="small">Physical relational schema and data dictionary. Types, keys, constraints, defaults and indexes are transcribed directly from the submitted DDL.</p><h3>categories</h3><p>Bilingual catalogue classification and image.</p><pre>    category_id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    name_en VARCHAR(100) NOT NULL UNIQUE CHECK (CHAR_LENGTH(TRIM(name_en)) &gt; 0),
+    name_ar VARCHAR(100) NOT NULL UNIQUE CHECK (CHAR_LENGTH(TRIM(name_ar)) &gt; 0),
+    image_path VARCHAR(255),
+    created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+    updated_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6)
+</pre><h3>products</h3><p>Localized catalog product, category and activity.</p><pre>    product_id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    category_id BIGINT UNSIGNED NOT NULL,
+    name_en VARCHAR(150) NOT NULL CHECK (CHAR_LENGTH(TRIM(name_en)) &gt; 0),
+    name_ar VARCHAR(150) NOT NULL CHECK (CHAR_LENGTH(TRIM(name_ar)) &gt; 0),
+    description_en TEXT NOT NULL,
+    description_ar TEXT NOT NULL,
+    image_path VARCHAR(255) NOT NULL CHECK (CHAR_LENGTH(TRIM(image_path)) &gt; 0),
+    product_type ENUM(&#x27;Drink&#x27;,&#x27;Beans&#x27;,&#x27;Equipment&#x27;) NOT NULL,
+    is_active BOOLEAN NOT NULL DEFAULT FALSE CHECK (is_active IN (0,1)),
+    created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+    updated_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+    FOREIGN KEY (category_id) REFERENCES categories(category_id),
+    INDEX ix_products_catalog (category_id,is_active,product_id)
+</pre></section>
+<section class="page schema"><h1>Physical schema 4 / 14</h1><p class="small">Physical relational schema and data dictionary. Types, keys, constraints, defaults and indexes are transcribed directly from the submitted DDL.</p><h3>product_variants</h3><p>SKU, size/weight labels, sellable price and activity.</p><pre>    variant_id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    product_id BIGINT UNSIGNED NOT NULL,
+    sku VARCHAR(60) NOT NULL UNIQUE CHECK (CHAR_LENGTH(TRIM(sku)) &gt; 0),
+    label_en VARCHAR(100) NOT NULL CHECK (CHAR_LENGTH(TRIM(label_en)) &gt; 0),
+    label_ar VARCHAR(100) NOT NULL CHECK (CHAR_LENGTH(TRIM(label_ar)) &gt; 0),
+    price DECIMAL(10,2) NOT NULL CHECK (price &gt; 0),
+    is_active BOOLEAN NOT NULL DEFAULT TRUE CHECK (is_active IN (0,1)),
+    created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+    updated_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+    FOREIGN KEY (product_id) REFERENCES products(product_id),
+    INDEX ix_variants_catalog (product_id,is_active,price,variant_id)
+</pre><h3>option_groups</h3><p>Product-specific customization groups and requirement.</p><pre>    group_id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    product_id BIGINT UNSIGNED NOT NULL,
+    name_en VARCHAR(100) NOT NULL CHECK (CHAR_LENGTH(TRIM(name_en)) &gt; 0),
+    name_ar VARCHAR(100) NOT NULL CHECK (CHAR_LENGTH(TRIM(name_ar)) &gt; 0),
+    is_required BOOLEAN NOT NULL DEFAULT TRUE CHECK (is_required IN (0,1)),
+    created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+    updated_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+    FOREIGN KEY (product_id) REFERENCES products(product_id),
+    UNIQUE (product_id,name_en),
+    UNIQUE (product_id,name_ar)
+</pre></section>
+<section class="page schema"><h1>Physical schema 5 / 14</h1><p class="small">Physical relational schema and data dictionary. Types, keys, constraints, defaults and indexes are transcribed directly from the submitted DDL.</p><h3>product_options</h3><p>Individual option, surcharge, active/default state.</p><pre>    option_id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    group_id BIGINT UNSIGNED NOT NULL,
+    name_en VARCHAR(100) NOT NULL CHECK (CHAR_LENGTH(TRIM(name_en)) &gt; 0),
+    name_ar VARCHAR(100) NOT NULL CHECK (CHAR_LENGTH(TRIM(name_ar)) &gt; 0),
+    price_delta DECIMAL(10,2) NOT NULL DEFAULT 0 CHECK (price_delta &gt;= 0),
+    is_default BOOLEAN NOT NULL DEFAULT FALSE CHECK (is_default IN (0,1)),
+    is_active BOOLEAN NOT NULL DEFAULT TRUE CHECK (is_active IN (0,1)),
+    default_group BIGINT UNSIGNED GENERATED ALWAYS AS (IF(is_default,group_id,NULL)) STORED UNIQUE,
+    created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+    updated_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+    FOREIGN KEY (group_id) REFERENCES option_groups(group_id),
+    UNIQUE (group_id,name_en),
+    UNIQUE (group_id,name_ar),
+    CHECK (is_default = FALSE OR is_active = TRUE)
+</pre><h3>suppliers</h3><p>Supplier identity, contact and availability.</p><pre>    supplier_id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(150) NOT NULL CHECK (CHAR_LENGTH(TRIM(name)) &gt; 0),
+    email VARCHAR(254) NOT NULL UNIQUE,
+    phone VARCHAR(30) NOT NULL,
+    is_active BOOLEAN NOT NULL DEFAULT TRUE CHECK (is_active IN (0,1)),
+    created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+    updated_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6)
+</pre></section>
+<section class="page schema"><h1>Physical schema 6 / 14</h1><p class="small">Physical relational schema and data dictionary. Types, keys, constraints, defaults and indexes are transcribed directly from the submitted DDL.</p><h3>inventory_items</h3><p>Shared ingredient, packaging or equipment and current supplier.</p><pre>    inventory_item_id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    supplier_id BIGINT UNSIGNED NOT NULL,
+    name_en VARCHAR(150) NOT NULL UNIQUE CHECK (CHAR_LENGTH(TRIM(name_en)) &gt; 0),
+    name_ar VARCHAR(150) NOT NULL UNIQUE CHECK (CHAR_LENGTH(TRIM(name_ar)) &gt; 0),
+    unit ENUM(&#x27;g&#x27;,&#x27;ml&#x27;,&#x27;piece&#x27;) NOT NULL,
+    item_type ENUM(&#x27;Ingredient&#x27;,&#x27;Packaging&#x27;,&#x27;Equipment&#x27;) NOT NULL,
+    created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+    updated_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+    FOREIGN KEY (supplier_id) REFERENCES suppliers(supplier_id)
+</pre><h3>stock</h3><p>Current measured quantity and reorder threshold.</p><pre>    inventory_item_id BIGINT UNSIGNED PRIMARY KEY,
+    quantity DECIMAL(12,3) NOT NULL DEFAULT 0 CHECK (quantity &gt;= 0),
+    reorder_threshold DECIMAL(12,3) NOT NULL DEFAULT 0 CHECK (reorder_threshold &gt;= 0),
+    updated_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+    FOREIGN KEY (inventory_item_id) REFERENCES inventory_items(inventory_item_id)
+</pre></section>
+<section class="page schema"><h1>Physical schema 7 / 14</h1><p class="small">Physical relational schema and data dictionary. Types, keys, constraints, defaults and indexes are transcribed directly from the submitted DDL.</p><h3>recipe_items</h3><p>Base quantity of a specific ingredient per variant.</p><pre>    variant_id BIGINT UNSIGNED NOT NULL,
+    inventory_item_id BIGINT UNSIGNED NOT NULL,
+    required_quantity DECIMAL(12,3) NOT NULL CHECK (required_quantity &gt; 0),
+    PRIMARY KEY (variant_id,inventory_item_id),
+    FOREIGN KEY (variant_id) REFERENCES product_variants(variant_id),
+    FOREIGN KEY (inventory_item_id) REFERENCES inventory_items(inventory_item_id)
+</pre><h3>option_recipe_items</h3><p>Additional quantity consumed by a selected option for a variant.</p><pre>    variant_id BIGINT UNSIGNED NOT NULL,
+    option_id BIGINT UNSIGNED NOT NULL,
+    inventory_item_id BIGINT UNSIGNED NOT NULL,
+    required_quantity DECIMAL(12,3) NOT NULL CHECK (required_quantity &gt; 0),
+    PRIMARY KEY (variant_id,option_id,inventory_item_id),
+    FOREIGN KEY (variant_id) REFERENCES product_variants(variant_id),
+    FOREIGN KEY (option_id) REFERENCES product_options(option_id),
+    FOREIGN KEY (inventory_item_id) REFERENCES inventory_items(inventory_item_id)
+</pre></section>
+<section class="page schema"><h1>Physical schema 8 / 14</h1><p class="small">Physical relational schema and data dictionary. Types, keys, constraints, defaults and indexes are transcribed directly from the submitted DDL.</p><h3>supplier_orders</h3><p>Procurement event, supplier snapshot, amount, actor and state.</p><pre>    supplier_order_id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    supplier_id BIGINT UNSIGNED NOT NULL,
+    inventory_item_id BIGINT UNSIGNED NOT NULL,
+    quantity DECIMAL(12,3) NOT NULL CHECK (quantity &gt; 0),
+    status ENUM(&#x27;Pending&#x27;,&#x27;Received&#x27;,&#x27;Cancelled&#x27;) NOT NULL DEFAULT &#x27;Pending&#x27;,
+    created_by BIGINT UNSIGNED NOT NULL,
+    received_at DATETIME(6),
+    pending_item BIGINT UNSIGNED GENERATED ALWAYS AS (IF(status=&#x27;Pending&#x27;,inventory_item_id,NULL)) STORED UNIQUE,
+    created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+    updated_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+    FOREIGN KEY (supplier_id) REFERENCES suppliers(supplier_id),
+    FOREIGN KEY (inventory_item_id) REFERENCES inventory_items(inventory_item_id),
+    FOREIGN KEY (created_by) REFERENCES users(user_id),
+    CHECK ((status=&#x27;Received&#x27;) = (received_at IS NOT NULL)),
+    INDEX ix_supplier_orders_status (status,created_at)
+</pre><h3>carts</h3><p>One mutable shopping cart and version per customer.</p><pre>    cart_id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    customer_id BIGINT UNSIGNED NOT NULL UNIQUE,
+    version BIGINT UNSIGNED NOT NULL DEFAULT 0,
+    updated_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+    FOREIGN KEY (customer_id) REFERENCES customer_profiles(user_id)
+</pre></section>
+<section class="page schema"><h1>Physical schema 9 / 14</h1><p class="small">Physical relational schema and data dictionary. Types, keys, constraints, defaults and indexes are transcribed directly from the submitted DDL.</p><h3>cart_items</h3><p>Configured cart line with quantity and notes.</p><pre>    cart_item_id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    cart_id BIGINT UNSIGNED NOT NULL,
+    variant_id BIGINT UNSIGNED NOT NULL,
+    quantity SMALLINT UNSIGNED NOT NULL CHECK (quantity BETWEEN 1 AND 99),
+    notes VARCHAR(500),
+    FOREIGN KEY (cart_id) REFERENCES carts(cart_id),
+    FOREIGN KEY (variant_id) REFERENCES product_variants(variant_id)
+</pre><h3>cart_item_options</h3><p>Membership of selected options for a cart line.</p><pre>    cart_item_id BIGINT UNSIGNED NOT NULL,
+    option_id BIGINT UNSIGNED NOT NULL,
+    PRIMARY KEY (cart_item_id,option_id),
+    FOREIGN KEY (cart_item_id) REFERENCES cart_items(cart_item_id) ON DELETE CASCADE,
+    FOREIGN KEY (option_id) REFERENCES product_options(option_id)
+</pre></section>
+<section class="page schema"><h1>Physical schema 10 / 14</h1><p class="small">Physical relational schema and data dictionary. Types, keys, constraints, defaults and indexes are transcribed directly from the submitted DDL.</p><h3>orders</h3><p>Order header, customer, delivery snapshot, idempotency and state.</p><pre>    order_id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    customer_id BIGINT UNSIGNED NOT NULL,
+    zone_id BIGINT UNSIGNED NOT NULL,
+    zone_name_en VARCHAR(100) NOT NULL,
+    zone_name_ar VARCHAR(100) NOT NULL,
+    delivery_fee DECIMAL(10,2) NOT NULL CHECK (delivery_fee &gt;= 0),
+    street VARCHAR(200) NOT NULL,
+    building VARCHAR(50) NOT NULL,
+    apartment VARCHAR(50),
+    phone VARCHAR(30) NOT NULL,
+    instructions VARCHAR(500),
+    checkout_token CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL UNIQUE,
+    status ENUM(&#x27;Building&#x27;,&#x27;Placed&#x27;,&#x27;Preparing&#x27;,&#x27;Ready&#x27;,&#x27;Out for Delivery&#x27;,&#x27;Delivered&#x27;,&#x27;Cancelled&#x27;) NOT NULL DEFAULT &#x27;Building&#x27;,
+    placed_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+    updated_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+    FOREIGN KEY (customer_id) REFERENCES customer_profiles(user_id),
+    FOREIGN KEY (zone_id) REFERENCES delivery_zones(zone_id),
+    INDEX ix_orders_customer_date (customer_id,placed_at),
+    INDEX ix_orders_status_date (status,placed_at)
+</pre></section>
+<section class="page schema"><h1>Physical schema 11 / 14</h1><p class="small">Physical relational schema and data dictionary. Types, keys, constraints, defaults and indexes are transcribed directly from the submitted DDL.</p><h3>order_items</h3><p>Purchased variant, quantity and purchase-time price/name snapshot.</p><pre>    order_item_id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    order_id BIGINT UNSIGNED NOT NULL,
+    variant_id BIGINT UNSIGNED NOT NULL,
+    quantity SMALLINT UNSIGNED NOT NULL CHECK (quantity BETWEEN 1 AND 99),
+    unit_price DECIMAL(10,2) NOT NULL CHECK (unit_price &gt; 0),
+    product_name_en VARCHAR(150) NOT NULL,
+    product_name_ar VARCHAR(150) NOT NULL,
+    variant_name_en VARCHAR(100) NOT NULL,
+    variant_name_ar VARCHAR(100) NOT NULL,
+    notes VARCHAR(500),
+    FOREIGN KEY (order_id) REFERENCES orders(order_id),
+    FOREIGN KEY (variant_id) REFERENCES product_variants(variant_id)
+</pre><h3>order_item_options</h3><p>Historical selected option labels and surcharge.</p><pre>    order_item_id BIGINT UNSIGNED NOT NULL,
+    option_id BIGINT UNSIGNED NOT NULL,
+    name_en VARCHAR(100) NOT NULL,
+    name_ar VARCHAR(100) NOT NULL,
+    price_delta DECIMAL(10,2) NOT NULL CHECK (price_delta &gt;= 0),
+    PRIMARY KEY (order_item_id,option_id),
+    FOREIGN KEY (order_item_id) REFERENCES order_items(order_item_id),
+    FOREIGN KEY (option_id) REFERENCES product_options(option_id)
+</pre></section>
+<section class="page schema"><h1>Physical schema 12 / 14</h1><p class="small">Physical relational schema and data dictionary. Types, keys, constraints, defaults and indexes are transcribed directly from the submitted DDL.</p><h3>payments</h3><p>One successful financial event per order, with refund status.</p><pre>    payment_id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    order_id BIGINT UNSIGNED NOT NULL UNIQUE,
+    amount DECIMAL(10,2) NOT NULL CHECK (amount &gt;= 0),
+    reference CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL UNIQUE,
+    status ENUM(&#x27;Paid&#x27;,&#x27;Refunded&#x27;) NOT NULL DEFAULT &#x27;Paid&#x27;,
+    paid_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+    refunded_at DATETIME(6),
+    FOREIGN KEY (order_id) REFERENCES orders(order_id),
+    CHECK ((status=&#x27;Refunded&#x27;) = (refunded_at IS NOT NULL))
+</pre><h3>promo_codes</h3><p>Discount type, value, eligibility interval and limits.</p><pre>    promo_id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    code VARCHAR(40) NOT NULL UNIQUE CHECK (CHAR_LENGTH(TRIM(code)) &gt; 0),
+    discount_type ENUM(&#x27;Percentage&#x27;,&#x27;Fixed&#x27;) NOT NULL,
+    discount_value DECIMAL(10,2) NOT NULL CHECK (discount_value &gt; 0),
+    minimum_amount DECIMAL(10,2) NOT NULL DEFAULT 0 CHECK (minimum_amount &gt;= 0),
+    usage_limit INT UNSIGNED NOT NULL CHECK (usage_limit &gt; 0),
+    per_user_limit INT UNSIGNED NOT NULL,
+    valid_from DATETIME(6) NOT NULL,
+    valid_until DATETIME(6) NOT NULL,
+    is_active BOOLEAN NOT NULL DEFAULT TRUE CHECK (is_active IN (0,1)),
+    created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+    updated_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+    CHECK (discount_type &lt;&gt; &#x27;Percentage&#x27; OR discount_value &lt;= 100),
+    CHECK (per_user_limit BETWEEN 1 AND usage_limit),
+    CHECK (valid_until &gt; valid_from)
+</pre></section>
+<section class="page schema"><h1>Physical schema 13 / 14</h1><p class="small">Physical relational schema and data dictionary. Types, keys, constraints, defaults and indexes are transcribed directly from the submitted DDL.</p><h3>promo_redemptions</h3><p>Applied promotion and realized discount per order.</p><pre>    order_id BIGINT UNSIGNED PRIMARY KEY,
+    promo_id BIGINT UNSIGNED NOT NULL,
+    discount_amount DECIMAL(10,2) NOT NULL CHECK (discount_amount &gt;= 0),
+    redeemed_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+    FOREIGN KEY (order_id) REFERENCES orders(order_id),
+    FOREIGN KEY (promo_id) REFERENCES promo_codes(promo_id),
+    INDEX ix_redemptions_promo_date (promo_id,redeemed_at)
+</pre><h3>stock_movements</h3><p>Immutable signed inventory event with traceable origin.</p><pre>    movement_id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    inventory_item_id BIGINT UNSIGNED NOT NULL,
+    quantity_change DECIMAL(12,3) NOT NULL CHECK (quantity_change &lt;&gt; 0),
+    movement_type ENUM(&#x27;Adjustment&#x27;,&#x27;Sale&#x27;,&#x27;Cancellation&#x27;,&#x27;Receipt&#x27;) NOT NULL,
+    order_id BIGINT UNSIGNED,
+    supplier_order_id BIGINT UNSIGNED,
+    actor_id BIGINT UNSIGNED NOT NULL,
+    reason VARCHAR(255) NOT NULL CHECK (CHAR_LENGTH(TRIM(reason)) &gt; 0),
+    created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+    FOREIGN KEY (inventory_item_id) REFERENCES inventory_items(inventory_item_id),
+    FOREIGN KEY (order_id) REFERENCES orders(order_id),
+    FOREIGN KEY (supplier_order_id) REFERENCES supplier_orders(supplier_order_id),
+    FOREIGN KEY (actor_id) REFERENCES users(user_id),
+    UNIQUE (order_id,inventory_item_id,movement_type),
+    UNIQUE (supplier_order_id),
+    CHECK (
+      (movement_type=&#x27;Adjustment&#x27; AND order_id IS NULL AND supplier_order_id IS NULL) OR
+      (movement_type=&#x27;Sale&#x27; AND order_id IS NOT NULL AND supplier_order_id IS NULL AND quantity_change&lt;0) OR
+      (movement_type=&#x27;Cancellation&#x27; AND order_id IS NOT NULL AND supplier_order_id IS NULL AND quantity_change&gt;0) OR
+      (movement_type=&#x27;Receipt&#x27; AND supplier_order_id IS NOT NULL AND order_id IS NULL AND quantity_change&gt;0)
+    ),
+    INDEX ix_movements_item_time (inventory_item_id,created_at)
+</pre></section>
+<section class="page schema"><h1>Physical schema 14 / 14</h1><p class="small">Physical relational schema and data dictionary. Types, keys, constraints, defaults and indexes are transcribed directly from the submitted DDL.</p><h3>audit_log</h3><p>Immutable actor, action, entity and historical audit values.</p><pre>    audit_id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    actor_id BIGINT UNSIGNED,
+    action VARCHAR(60) NOT NULL,
+    entity_type VARCHAR(60) NOT NULL,
+    entity_id BIGINT UNSIGNED NOT NULL,
+    old_values JSON,
+    new_values JSON,
+    created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+    FOREIGN KEY (actor_id) REFERENCES users(user_id)
+</pre></section>
+<section class="page "><h1>Functional dependencies 1 / 3</h1><p>Every listed candidate key determines the other attributes in its relation. Alternate keys are complete non-null unique identities. Primary keys are the first determinant listed. Dependent attribute groups below include the associated timestamp and event attributes.</p><table><thead><tr><th>Relation</th><th>Candidate keys (determinants)</th><th>Dependent attributes</th></tr></thead><tbody><tr><td>users</td><td>user_id; email</td><td>email, password hash, role, locale, active, lockout, session version, timestamps</td></tr><tr><td>customer_profiles</td><td>user_id</td><td>first/last names, phone, timestamps</td></tr><tr><td>delivery_zones</td><td>zone_id; name_en; name_ar</td><td>names, fee, time range, active, timestamps</td></tr><tr><td>addresses</td><td>address_id</td><td>customer, zone, address fields, timestamps</td></tr><tr><td>categories</td><td>category_id; name_en; name_ar</td><td>localized names, image, timestamps</td></tr><tr><td>products</td><td>product_id</td><td>category, bilingual content, image, type, active, timestamps</td></tr><tr><td>product_variants</td><td>variant_id; sku</td><td>product, labels, price, active, timestamps</td></tr><tr><td>option_groups</td><td>group_id; (product_id,name_en); (product_id,name_ar)</td><td>product, names, requirement, timestamps</td></tr><tr><td>product_options</td><td>option_id; (group_id,name_en); (group_id,name_ar)</td><td>group, names, surcharge, default/active, timestamps</td></tr></tbody></table></section>
+<section class="page "><h1>Functional dependencies 2 / 3</h1><p>Every listed candidate key determines the other attributes in its relation. Alternate keys are complete non-null unique identities. Primary keys are the first determinant listed. Dependent attribute groups below include the associated timestamp and event attributes.</p><table><thead><tr><th>Relation</th><th>Candidate keys (determinants)</th><th>Dependent attributes</th></tr></thead><tbody><tr><td>suppliers</td><td>supplier_id; email</td><td>name, email, phone, active, timestamps</td></tr><tr><td>inventory_items</td><td>inventory_item_id; name_en; name_ar</td><td>supplier, localized names, unit, type, timestamps</td></tr><tr><td>stock</td><td>inventory_item_id</td><td>quantity, threshold, updated time</td></tr><tr><td>recipe_items</td><td>(variant_id,inventory_item_id)</td><td>required_quantity</td></tr><tr><td>option_recipe_items</td><td>(variant_id,option_id,inventory_item_id)</td><td>required_quantity</td></tr><tr><td>supplier_orders</td><td>supplier_order_id</td><td>inventory item, supplier at creation, quantity, status, actor, timestamps</td></tr><tr><td>carts</td><td>cart_id; customer_id</td><td>customer, version, updated time</td></tr><tr><td>cart_items</td><td>cart_item_id</td><td>cart, variant, quantity, notes</td></tr><tr><td>cart_item_options</td><td>(cart_item_id,option_id)</td><td>selection membership</td></tr></tbody></table></section>
+<section class="page "><h1>Functional dependencies 3 / 3</h1><p>Every listed candidate key determines the other attributes in its relation. Alternate keys are complete non-null unique identities. Primary keys are the first determinant listed. Dependent attribute groups below include the associated timestamp and event attributes.</p><table><thead><tr><th>Relation</th><th>Candidate keys (determinants)</th><th>Dependent attributes</th></tr></thead><tbody><tr><td>orders</td><td>order_id; checkout_token</td><td>customer, delivery zone and historical names/fee/address, status, timestamps</td></tr><tr><td>order_items</td><td>order_item_id</td><td>order, purchased variant, quantity, historical price/names, notes</td></tr><tr><td>order_item_options</td><td>(order_item_id,option_id)</td><td>historic option names, surcharge</td></tr><tr><td>payments</td><td>payment_id; order_id; reference</td><td>amount, status, paid/refunded timestamp</td></tr><tr><td>promo_codes</td><td>promo_id; code</td><td>type, value, date range, minimum spend, limits, active, timestamps</td></tr><tr><td>promo_redemptions</td><td>order_id</td><td>promo, actual discount, redemption timestamp</td></tr><tr><td>stock_movements</td><td>movement_id</td><td>inventory, signed delta, type, order or supplier order, actor, reason, timestamp</td></tr><tr><td>audit_log</td><td>audit_id</td><td>actor, action, entity key/type, safe historical values, timestamp</td></tr></tbody></table></section>
+<section class="page "><h1>Normalization and BCNF</h1>
+<h2>UNF to 1NF</h2><p>Start from a nested order record containing customer details, address/zone, payment/promotion details, repeating variants, options and ingredient requirements. Independent repetition would duplicate customer and supplier attributes and multiply unrelated selections. Split the header, lines, selections and ingredient requirements into relations. Every core attribute describes one value; images are paths, quantities and prices are scalars. JSON audit values describe a single event and are opaque to operational relational queries.</p>
+<h2>2NF</h2><p>Move partial dependencies out of compound-key relations: variant → product/price, ingredient → unit/supplier, option → name/surcharge. Keep required_quantity dependent on (variant_id, inventory_item_id) or (variant_id, option_id, inventory_item_id). Selected cart options have only their paired membership, while purchased option surcharge and name depend on (order_item_id, option_id).</p>
+<h2>3NF</h2><p>Remove transitive dependencies: product → category → localized names; inventory item → current supplier → contact; address → zone → current fee; customer → user → account; variant → product → product attributes; redemption → promo → current eligibility. Separate the order/payment/discount facts from current catalog and cart. Stock current balance and ledger event are distinct relations. Historical snapshots are purchase-time attributes, so variant ID alone does not determine historic price and zone ID alone does not determine historic fee.</p>
+<h2>Lossless decomposition and dependency preservation</h2><p>For each split R into parent P and child C, the common determinant K is a key of P: K → P. Hence the binary decomposition is lossless by the intersection-key criterion. For example category_id → category attributes, while product keeps category_id; the join on category_id reconstructs the original projected product/category information. The same argument applies recursively to supplier, zone, user, product, group and option. Bridge relations retain their full compound keys and preserve associations. PK/FK and uniqueness retain the local key-based dependencies.</p>
+<h2>BCNF assessment</h2><p>Under the listed unconditional business FDs, determinants are candidate keys or superkeys, and the core relations satisfy BCNF. Conditional receipt origins and generated nullable conditional keys are ledger/integrity mechanisms. The receipt-origin association determines its item/amount only on the subset of receipt rows. Snapshot and audit attributes describe event-time facts; an invariant current-master dependency does not apply across historical rows. Generated default_group and pending_item are derived implementation columns, excluded from the logical normalization assessment.</p>
+</section>
+<section class="page "><h1>Integrity in MySQL</h1>
+<p>All tables use InnoDB. Monetary values are DECIMAL(10,2); inventory uses DECIMAL(12,3) and validates integral pieces. UTF-8/utf8mb4 stores both languages. Keys and checks apply independently of Flask input validation.</p>
+<table><thead><tr><th>Mechanism</th><th>Example and reason</th></tr></thead><tbody><tr><td>Primary keys</td><td>A stable identity for each entity, or a complete intersecting key for recipe and option joins.</td></tr><tr><td>Foreign keys</td><td>Prevent orphaned variants, carts, historical lines, procurement and movement origins.</td></tr><tr><td>NOT NULL / CHECK</td><td>Required names, quantities, nonnegative stock, positive prices, valid min/max delivery time and discount range.</td></tr><tr><td>UNIQUE</td><td>Email, SKU, promo code, checkout token, payment order/reference, localized option names within groups.</td></tr><tr><td>Conditional unique</td><td>Generated nullable default_group and pending_item enforce at most one default option or pending procurement.</td></tr><tr><td>ENUM / DEFAULT</td><td>Defined roles, units, states and initial values. Current timestamps are automatic.</td></tr><tr><td>Triggers</td><td>Account-role guards; stock unit validation and ledger reconciliation; cart versioning; compatible options; immutable purchases and movements; promotion/payment validation; allowed status transitions and audit.</td></tr></tbody></table>
+<h2>Trigger groups</h2><p>63 triggers guard users/profiles, stock and recipe changes, parent catalog locks, cart items/options, supplier orders, movements, customer orders/items/options, promo redemptions, payment, catalog auditing and immutable audit logs. A movement INSERT updates <code>stock.quantity</code> in the same transaction. A supplier-receipt transition inserts exactly one Receipt movement. Threshold crossings and sensitive master edits generate audit events.</p>
+<p>Indexes on catalog/category/activity, variant pricing, dated customer orders, order status, pending procurement, promo/date and stock chronology support joins, bound filters, pagination and reports.</p>
+</section>
+<section class="page "><h1>Inventory and atomic checkout</h1>
+<h2>Shared measured inventory</h2><p>A sellable item is available only when all required ingredient quantities can be met. Base recipe quantities and selected option requirements are multiplied by line quantity and grouped by inventory_item_id across the entire cart. The availability view estimates default configuration capacity; the application additionally considers valid alternatives. Stock is never independently duplicated on product rows.</p>
+<table><thead><tr><th>Requirement</th><th>Large iced latte + 250 g beans</th></tr></thead><tbody><tr><td>House espresso beans</td><td>27 g + 250 g = 277 g</td></tr><tr><td>Oat milk</td><td>250 ml</td></tr><tr><td>Ice</td><td>150 g</td></tr><tr><td>Filtered water</td><td>30 ml</td></tr><tr><td>Packaging</td><td>1 cold cup, lid, straw and bean bag</td></tr></tbody></table>
+<h2>Checkout transaction</h2><ol><li>Authenticate customer; lock cart and compare its version and bound checkout token. A committed retry returns the previous order.</li><li>Validate address ownership, zone, selected variants/groups/options and current catalog, lock product and stock rows in deterministic order and aggregate selected recipe requirements.</li><li>Create Building order and line/option snapshots. Lock and validate promotion, compute discount and compare expected total to the latest server amount.</li><li>On simulated approval, insert Sale ledger movements, payment and redemption, place order, clear cart and commit. Rejected inputs, shortage, stale total or declined payment raise controlled errors and roll back all changes.</li></ol>
+<div class="callout">Cancellation while Placed reverses the exact original Sale movements, even after a recipe changes, preserves the redemption history while releasing its usage, and marks the payment Refunded atomically.</div>
+</section>
+<section class="page "><h1>Transactions and concurrency</h1>
+<h2>Concurrency design</h2><p>InnoDB READ COMMITTED reads accompany explicit row locks. Product is the catalog mutex; edits lock affected products before recipes/options. Cart mutations lock the parent first. Checkout and cancellation lock stock by ID and promotion usage is serialized on the promo row. The service layer retries complete calls up to three attempts on MySQL lock timeout/deadlock (1205/1213), keeping the same idempotency token. Business validation errors are returned directly.</p>
+<table><thead><tr><th>Public routine</th><th>Atomic effect</th></tr></thead><tbody><tr><td>checkout</td><td>Validate all current facts; one order, stock movements, payment and cart clear.</td></tr><tr><td>cancel_order</td><td>Validate customer/status, restore original movement quantities, refund.</td></tr><tr><td>update_order_status</td><td>Enforce allowed admin transition and audit.</td></tr><tr><td>adjust_stock</td><td>Role, measurement and nonnegative balance; adjustment ledger.</td></tr><tr><td>create_reorder</td><td>Lock item/stock, require shortage, prevent another pending order.</td></tr><tr><td>receive_supplier_order</td><td>Lock pending event; receipt status and exactly one movement.</td></tr><tr><td>cancel_supplier_order</td><td>Only pending events can transition to Cancelled.</td></tr></tbody></table>
+<h2>Supplier receipt example</h2><p>When stock is at or below its threshold, an administrator creates a reorder. The routine locks the stock row and checks the pending-item uniqueness. Receipt locks and transitions a pending record, causing the receipt trigger to add quantity once. A concurrent second receipt observes the terminal status and returns without another movement. Invalid or cancelled events fail safely.</p>
+<p class="small">Eight internal procedures provide required role, measure, option, product locking and discount checks. Native separate-connection tests exercise shared stock races, promo limits, duplicate orders and receipt.</p>
+</section>
+<section class="page "><h1>Architecture and security</h1>
+<h2>Application design</h2><div class="callout"><strong>Browser (Jinja, HTML/CSS/JavaScript)</strong><br>↓ signed session and CSRF-protected actions<br><strong>Flask routes / admin / accounts</strong><br>↓ validation, role and ownership checks<br><strong>Services / repository / database connection</strong><br>↓ bound parameters, transactions, public CALL interfaces<br><strong>MySQL InnoDB</strong> · constraints, triggers, reports and ledger</div>
+<p>The application factory configures authentication, gettext localization and CSRF. The repository reads catalog, cart and order models. Services validate configuration, calculate exact requirements and signed Decimal quotes. Routes provide localized errors. Read queries reuse the request-scoped autocommit connection; writes use dedicated transactions. Public stored procedure names come from a fixed allowlist, and each procedure owns its transaction boundary.</p>
+<h2>Least privilege</h2><p>The setup account is scoped to the project schemas. Development and test runtime accounts are separate. Their defined grants restrict master/catalog/profile/cart operations and selected reads. Finalized orders, payments, movement ledger and stock balance can be changed only through authorized transaction routines. Service methods enforce actor role and ownership; templates escape untrusted input, upload images are bounded and re-encoded, and passwords use salted Argon2id. Signed quote expiry and customer identity, session version, throttle and CSRF are checked. Private credentials and uploads remain local and ignored by Git.</p>
+<h2>Localization</h2><p>English /en/ uses LTR and Arabic /ar/ uses RTL, with localized database labels and Flask-Babel translation catalog. Shared CSS uses logical layout properties, local English Fraunces/DM Sans and Arabic Lalezar/Alexandria fonts, correct identifiers and EGP formatting. Native UTC dates are converted to Cairo time for display and reports. Motion provides pause and reduced-motion controls.</p>
+</section>
+<section class="page "><h1>Views and dated reports</h1>
+<p>16 views provide reusable availability, requirement, ledger and reporting facts. They preserve historical order line prices, aggregate extras once and exclude cancelled/uncommitted sales. The Flask reports filter UTC facts using Cairo-local date boundaries before grouping, supporting arbitrary date ranges.</p>
+<table><thead><tr><th>View(s)</th><th>Purpose</th></tr></thead><tbody><tr><td>v_order_line_totals, v_order_totals</td><td>Snapshot unit price and option surcharge aggregation, subtotal, discount, fee and total.</td></tr><tr><td>v_variant_requirements, v_cart_requirements, v_default_variant_requirements</td><td>Recipe quantities, exact selected cart requirements and defaults.</td></tr><tr><td>v_product_availability, v_low_stock</td><td>Default sellable capacity, threshold alerts and pending procurement.</td></tr><tr><td>v_successful_sales, v_sales_daily, v_sales_monthly</td><td>Paid eligible sales; daily and monthly UTC database rollups.</td></tr><tr><td>v_top_customers, v_best_seller_lines, v_best_sellers</td><td>Rankings and dated line facts for filtered reports.</td></tr><tr><td>v_pending_supplier_orders, v_promo_usage, v_inventory_history</td><td>Pending procurement, noncancelled promo use, chronological movements.</td></tr></tbody></table>
+<h2>Reconciliation</h2><p>Net sales = gross line amounts − applied discounts + delivery fees. Top customers sum eligible paid order totals, best sellers sum quantities and line revenue, pending procurement filters active Pending rows, and promo usage counts date-filtered redemptions associated with noncancelled orders. The original seeded Phase 2 reconciliation documented 149 paid orders and EGP 37,567.00 net sales. Phase 5 application cases independently reconcile dated results to native facts.</p>
+</section>
+<section class="page "><h1>Verification and traceability</h1>
+<p>Source: website/docs/PHASE5_VERIFICATION.md and REQUIREMENTS_MATRIX.md. The following are recorded measurements from Phase 5, on the existing native MySQL 8.4.11 schema, implementation b240849088ec2ca80d698d543fc2ec7bd8dee536.</p>
+<table><thead><tr><th>Check</th><th>Recorded result</th></tr></thead><tbody><tr><td>Original SQL smoke</td><td>PASS: schema, stock, reorder/receipt, shared ingredients, checkout rollback/replay, reports, refund.</td></tr><tr><td>Native database suite</td><td>164 passed in 40.01 s.</td></tr><tr><td>Application/native suite</td><td>58 passed in 36.43 s.</td></tr><tr><td>Backend statement coverage</td><td>95.31% (854/896 statements), 85% required.</td></tr><tr><td>Chrome/Playwright</td><td>6 bilingual scenarios, 478 checks at 1440×900, 768×900 and 390×844.</td></tr><tr><td>Sampled axe WCAG A/AA</td><td>Zero reported violations in included automated checks.</td></tr><tr><td>Supporting tests</td><td>Dependency consistency, Ruff lint and format, Node syntax, translation audit, 72 unique decoded seed WebPs.</td></tr></tbody></table>
+<h2>Traceability</h2><p>A1–A4: CRUD, validated uploads, shared recipes, stock/reorder/receipt and promotion rules including concurrent final use. A5: dated native reconciliation and all reporting routes. C1–C3: account lifecycle, bilingual search, availability, cart independence, validation and ownership. C4–C5: signed quote, stale prices, decline/rollback, duplicate checkout, exact refund and status tracking. D1–D3: physical schema/key analysis, native constraint and transaction tests, immutability and separate native concurrency connections.</p>
+<p>Phase 5 compared all 26 development table checksums before and after its gate. Both schemas ended with 150 orders, 64 products and eight categories; the original global trigger setting was restored. See the Phase 6 status document for the separate fresh-install verification.</p>
+</section>
+<section class="page "><h1>Verification status and limitations</h1>
+<h2>Phase 6 fresh-build acceptance</h2>
+<div class="callout"><strong>Current independent regression passed.</strong> On native MySQL 8.4.11, the isolated checkout installed pinned Python and browser dependencies and ran the full gate on the existing DDL. SQL smoke passed, 164 database tests passed in 74.47 s, 58 application tests passed in 39.97 s, and backend coverage was 95.31%. Six bilingual Chrome scenarios passed 478 interaction checks with the included axe spot checks clean. All 26 development table checksums matched. The test seed was restored with 150 orders, 64 products and eight categories; the original global trigger setting remained 0.</div><div class="callout caution"><strong>Fresh DDL acceptance pending.</strong> The scoped setup account lacks the global privilege required to enable trigger creation with binary logging. An authorized DBA must set it temporarily and restore it after the test-only DDL build, reapply procedure grants and repeat the gate. See website/docs/PHASE6_VERIFICATION.md.</div>
+<h2>Scope and limitations</h2><p>The project covers a single store with one current supplier per inventory item and manually initiated reorders. Supplier and driver accounts, real payment processing, tax/invoice integration, external messaging and multi-branch stock are outside the chosen domain. Demo records are fictional. Automated browser accessibility and native transaction tests provide evidence for the tested cases and screen sizes.</p>
+<p>The following gallery contains actual saved screenshots from the real Flask website in both languages. Phase 6 added 46 fresh real screenshots from the native test website to supplement the earlier verification, covering the login, password, history, bean configuration, all administrative management subforms, recipes, movements, procurement, fulfillment list and all report types in both directions.</p>
+<h2>Conclusion</h2><p>Finjan demonstrates the required e-commerce database design through normalized tables, constraints, transactional routines and bilingual customer and administrator workflows. Shared recipes address stock across configurable drinks and retail beans. Historical snapshots, idempotent transactions and ledger movements preserve the order trail. The implementation has recorded native and browser regression evidence; final academic acceptance requires the remaining fresh DDL acceptance and group contribution confirmations.</p>
+<h2>Source files</h2><p class="small">database_DDL.sql · database_DML.sql · website/finjan/ · website/tests/ · website/docs/DATABASE_DESIGN.md · PHASE5_VERIFICATION.md · REQUIREMENTS_MATRIX.md · SEED_DATA.md</p>
+</section>
+<section class="page "><h1>Home — photographic Bayt Al-Bun</h1><p>The approved Alexandria balcony design features the local coffee catalogue and bilingual header.</p><div class="screens "><figure><img src="website/docs/phase5/home-en-1440.jpg" alt="Home — photographic Bayt Al-Bun, English · LTR"><figcaption>English · LTR · PHASE5 real website capture</figcaption></figure><figure><img src="website/docs/phase5/home-ar-1440.jpg" alt="Home — photographic Bayt Al-Bun, Arabic · RTL"><figcaption>Arabic · RTL · PHASE5 real website capture</figcaption></figure></div></section>
+<section class="page "><h1>Catalogue and search</h1><p>A searchable product catalogue, category selection and sale availability.</p><div class="screens "><figure><img src="website/docs/phase5/menu-en-1440.jpg" alt="Catalogue and search, English · LTR"><figcaption>English · LTR · PHASE5 real website capture</figcaption></figure><figure><img src="website/docs/phase5/menu-ar-1440.jpg" alt="Catalogue and search, Arabic · RTL"><figcaption>Arabic · RTL · PHASE5 real website capture</figcaption></figure></div></section>
+<section class="page "><h1>Product configuration</h1><p>Variant, milk, extras and quantity choices. Actual full-page product detail.</p><div class="screens tall"><figure><img src="website/docs/phase5/product-en-1440.jpg" alt="Product configuration, English · LTR"><figcaption>English · LTR · PHASE5 real website capture</figcaption></figure><figure><img src="website/docs/phase5/product-ar-1440.jpg" alt="Product configuration, Arabic · RTL"><figcaption>Arabic · RTL · PHASE5 real website capture</figcaption></figure></div></section>
+<section class="page "><h1>Account registration</h1><p>Fictional customer registration form with localized fields.</p><div class="screens "><figure><img src="website/docs/phase5/signup-en-1440.jpg" alt="Account registration, English · LTR"><figcaption>English · LTR · PHASE5 real website capture</figcaption></figure><figure><img src="website/docs/phase5/signup-ar-1440.jpg" alt="Account registration, Arabic · RTL"><figcaption>Arabic · RTL · PHASE5 real website capture</figcaption></figure></div></section>
+<section class="page "><h1>Profile and account</h1><p>Account contact details and profile update.</p><div class="screens "><figure><img src="website/docs/phase5/profile-en-1440.jpg" alt="Profile and account, English · LTR"><figcaption>English · LTR · PHASE5 real website capture</figcaption></figure><figure><img src="website/docs/phase5/profile-ar-1440.jpg" alt="Profile and account, Arabic · RTL"><figcaption>Arabic · RTL · PHASE5 real website capture</figcaption></figure></div></section>
+<section class="page "><h1>Delivery address book</h1><p>Customer-owned Alexandria addresses used in checkout.</p><div class="screens "><figure><img src="website/docs/phase5/addresses-en-1440.jpg" alt="Delivery address book, English · LTR"><figcaption>English · LTR · PHASE5 real website capture</figcaption></figure><figure><img src="website/docs/phase5/addresses-ar-1440.jpg" alt="Delivery address book, Arabic · RTL"><figcaption>Arabic · RTL · PHASE5 real website capture</figcaption></figure></div></section>
+<section class="page "><h1>Persistent cart</h1><p>Mobile captures show distinct configured items and cart controls.</p><div class="screens tall"><figure><img src="website/docs/phase5/cart-en-390.jpg" alt="Persistent cart, English · LTR"><figcaption>English · LTR · PHASE5 real website capture</figcaption></figure><figure><img src="website/docs/phase5/cart-ar-390.jpg" alt="Persistent cart, Arabic · RTL"><figcaption>Arabic · RTL · PHASE5 real website capture</figcaption></figure></div></section>
+<section class="page "><h1>Checkout and promotion</h1><p>Server-signed quote with address, promo, amount and simulated payment.</p><div class="screens "><figure><img src="website/docs/phase5/checkout-en-1440.jpg" alt="Checkout and promotion, English · LTR"><figcaption>English · LTR · PHASE5 real website capture</figcaption></figure><figure><img src="website/docs/phase5/checkout-ar-1440.jpg" alt="Checkout and promotion, Arabic · RTL"><figcaption>Arabic · RTL · PHASE5 real website capture</figcaption></figure></div></section>
+<section class="page "><h1>Order detail and tracking</h1><p>Historical order details, purchased options and payment/status.</p><div class="screens "><figure><img src="website/docs/phase5/order-en-1440.jpg" alt="Order detail and tracking, English · LTR"><figcaption>English · LTR · PHASE5 real website capture</figcaption></figure><figure><img src="website/docs/phase5/order-ar-1440.jpg" alt="Order detail and tracking, Arabic · RTL"><figcaption>Arabic · RTL · PHASE5 real website capture</figcaption></figure></div></section>
+<section class="page "><h1>Administrator catalogue</h1><p>Searchable administration and real dashboard counts.</p><div class="screens "><figure><img src="website/docs/phase4b/admin-en-1440.jpg" alt="Administrator catalogue, English · LTR"><figcaption>English · LTR · PHASE4B real website capture</figcaption></figure><figure><img src="website/docs/phase4b/admin-ar-1440.jpg" alt="Administrator catalogue, Arabic · RTL"><figcaption>Arabic · RTL · PHASE4B real website capture</figcaption></figure></div></section>
+<section class="page "><h1>Product editor</h1><p>Bilingual product fields and catalog editing.</p><div class="screens "><figure><img src="website/docs/phase5/manage-en-1440.jpg" alt="Product editor, English · LTR"><figcaption>English · LTR · PHASE5 real website capture</figcaption></figure><figure><img src="website/docs/phase5/manage-ar-1440.jpg" alt="Product editor, Arabic · RTL"><figcaption>Arabic · RTL · PHASE5 real website capture</figcaption></figure></div></section>
+<section class="page "><h1>Inventory and thresholds</h1><p>Measured stock and low-stock alerts in the native system.</p><div class="screens tall"><figure><img src="website/docs/phase5/inventory-en-768.jpg" alt="Inventory and thresholds, English · LTR"><figcaption>English · LTR · PHASE5 real website capture</figcaption></figure><figure><img src="website/docs/phase5/inventory-ar-768.jpg" alt="Inventory and thresholds, Arabic · RTL"><figcaption>Arabic · RTL · PHASE5 real website capture</figcaption></figure></div></section>
+<section class="page "><h1>Admin order detail</h1><p>Staff view of a seeded order and fulfillment controls.</p><div class="screens "><figure><img src="website/docs/phase4b/order-admin-en-1440.jpg" alt="Admin order detail, English · LTR"><figcaption>English · LTR · PHASE4B real website capture</figcaption></figure><figure><img src="website/docs/phase4b/order-admin-ar-1440.jpg" alt="Admin order detail, Arabic · RTL"><figcaption>Arabic · RTL · PHASE4B real website capture</figcaption></figure></div></section>
+<section class="page "><h1>Daily sales report</h1><p>Clean demonstration capture of dated daily reporting.</p><div class="screens "><figure><img src="website/docs/phase4b/report-en-1440.jpg" alt="Daily sales report, English · LTR"><figcaption>English · LTR · PHASE4B real website capture</figcaption></figure><figure><img src="website/docs/phase4b/report-ar-1440.jpg" alt="Daily sales report, Arabic · RTL"><figcaption>Arabic · RTL · PHASE4B real website capture</figcaption></figure></div></section>
+<section class="page "><h1>Promo usage report</h1><p>Promotion results with date filters from the native browser workflow.</p><div class="screens "><figure><img src="website/docs/phase5/report-en-1440.jpg" alt="Promo usage report, English · LTR"><figcaption>English · LTR · PHASE5 real website capture</figcaption></figure><figure><img src="website/docs/phase5/report-ar-1440.jpg" alt="Promo usage report, Arabic · RTL"><figcaption>Arabic · RTL · PHASE5 real website capture</figcaption></figure></div></section>
+<section class="page "><h1>Brewing calculator</h1><p>Supplementary bilingual V60 recipe calculator.</p><div class="screens tall"><figure><img src="website/docs/phase5/brew-en-768.jpg" alt="Brewing calculator, English · LTR"><figcaption>English · LTR · PHASE5 real website capture</figcaption></figure><figure><img src="website/docs/phase5/brew-ar-768.jpg" alt="Brewing calculator, Arabic · RTL"><figcaption>Arabic · RTL · PHASE5 real website capture</figcaption></figure></div></section>
+<section class="page "><h1>Localized error response</h1><p>The localized error screen provides a route back to the storefront.</p><div class="screens tall"><figure><img src="website/docs/phase4b/error-en-390.jpg" alt="Localized error response, English · LTR"><figcaption>English · LTR · PHASE4B real website capture</figcaption></figure><figure><img src="website/docs/phase4b/error-ar-390.jpg" alt="Localized error response, Arabic · RTL"><figcaption>Arabic · RTL · PHASE4B real website capture</figcaption></figure></div></section>
+<section class="page"><h1>Login</h1><p>C1: account authentication form.</p><div class="screens"><figure><img src="website/docs/phase6/login-en-1440.jpg" alt="Login, English · LTR"><figcaption>English · LTR · Phase 6 native test capture</figcaption></figure><figure><img src="website/docs/phase6/login-ar-1440.jpg" alt="Login, Arabic · RTL"><figcaption>Arabic · RTL · Phase 6 native test capture</figcaption></figure></div></section>
+<section class="page"><h1>Password change</h1><p>C1: password replacement with the current password.</p><div class="screens"><figure><img src="website/docs/phase6/password-en-1440.jpg" alt="Password change, English · LTR"><figcaption>English · LTR · Phase 6 native test capture</figcaption></figure><figure><img src="website/docs/phase6/password-ar-1440.jpg" alt="Password change, Arabic · RTL"><figcaption>Arabic · RTL · Phase 6 native test capture</figcaption></figure></div></section>
+<section class="page"><h1>Order history</h1><p>C5: list of customer-owned historical orders.</p><div class="screens"><figure><img src="website/docs/phase6/history-en-1440.jpg" alt="Order history, English · LTR"><figcaption>English · LTR · Phase 6 native test capture</figcaption></figure><figure><img src="website/docs/phase6/history-ar-1440.jpg" alt="Order history, Arabic · RTL"><figcaption>Arabic · RTL · Phase 6 native test capture</figcaption></figure></div></section>
+<section class="page"><h1>Bean configuration</h1><p>C2 and C3: packaged beans and grind/size configuration.</p><div class="screens"><figure><img src="website/docs/phase6/beans-en-1440.jpg" alt="Bean configuration, English · LTR"><figcaption>English · LTR · Phase 6 native test capture</figcaption></figure><figure><img src="website/docs/phase6/beans-ar-1440.jpg" alt="Bean configuration, Arabic · RTL"><figcaption>Arabic · RTL · Phase 6 native test capture</figcaption></figure></div></section>
+<section class="page"><h1>Category administration</h1><p>A1: bilingual category and image management.</p><div class="screens"><figure><img src="website/docs/phase6/categories-en-1440.jpg" alt="Category administration, English · LTR"><figcaption>English · LTR · Phase 6 native test capture</figcaption></figure><figure><img src="website/docs/phase6/categories-ar-1440.jpg" alt="Category administration, Arabic · RTL"><figcaption>Arabic · RTL · Phase 6 native test capture</figcaption></figure></div></section>
+<section class="page"><h1>Variant administration</h1><p>A1: SKU and individually priced variant management.</p><div class="screens"><figure><img src="website/docs/phase6/variants-en-1440.jpg" alt="Variant administration, English · LTR"><figcaption>English · LTR · Phase 6 native test capture</figcaption></figure><figure><img src="website/docs/phase6/variants-ar-1440.jpg" alt="Variant administration, Arabic · RTL"><figcaption>Arabic · RTL · Phase 6 native test capture</figcaption></figure></div></section>
+<section class="page"><h1>Option groups</h1><p>A1: option group definition and requirement.</p><div class="screens"><figure><img src="website/docs/phase6/groups-en-1440.jpg" alt="Option groups, English · LTR"><figcaption>English · LTR · Phase 6 native test capture</figcaption></figure><figure><img src="website/docs/phase6/groups-ar-1440.jpg" alt="Option groups, Arabic · RTL"><figcaption>Arabic · RTL · Phase 6 native test capture</figcaption></figure></div></section>
+<section class="page"><h1>Product options</h1><p>A1: surcharge, default and active option management.</p><div class="screens"><figure><img src="website/docs/phase6/options-en-1440.jpg" alt="Product options, English · LTR"><figcaption>English · LTR · Phase 6 native test capture</figcaption></figure><figure><img src="website/docs/phase6/options-ar-1440.jpg" alt="Product options, Arabic · RTL"><figcaption>Arabic · RTL · Phase 6 native test capture</figcaption></figure></div></section>
+<section class="page"><h1>Supplier management</h1><p>A1 and A2: supplier identity and contact details.</p><div class="screens"><figure><img src="website/docs/phase6/suppliers-en-1440.jpg" alt="Supplier management, English · LTR"><figcaption>English · LTR · Phase 6 native test capture</figcaption></figure><figure><img src="website/docs/phase6/suppliers-ar-1440.jpg" alt="Supplier management, Arabic · RTL"><figcaption>Arabic · RTL · Phase 6 native test capture</figcaption></figure></div></section>
+<section class="page"><h1>Inventory item setup</h1><p>A2: ingredient, packaging, equipment and supplier relationship.</p><div class="screens"><figure><img src="website/docs/phase6/items-en-1440.jpg" alt="Inventory item setup, English · LTR"><figcaption>English · LTR · Phase 6 native test capture</figcaption></figure><figure><img src="website/docs/phase6/items-ar-1440.jpg" alt="Inventory item setup, Arabic · RTL"><figcaption>Arabic · RTL · Phase 6 native test capture</figcaption></figure></div></section>
+<section class="page"><h1>Promotion management</h1><p>A4: discount, eligibility period and limits.</p><div class="screens"><figure><img src="website/docs/phase6/promos-en-1440.jpg" alt="Promotion management, English · LTR"><figcaption>English · LTR · Phase 6 native test capture</figcaption></figure><figure><img src="website/docs/phase6/promos-ar-1440.jpg" alt="Promotion management, Arabic · RTL"><figcaption>Arabic · RTL · Phase 6 native test capture</figcaption></figure></div></section>
+<section class="page"><h1>Delivery zone management</h1><p>A1 and C4: delivery fee and time ranges.</p><div class="screens"><figure><img src="website/docs/phase6/zones-en-1440.jpg" alt="Delivery zone management, English · LTR"><figcaption>English · LTR · Phase 6 native test capture</figcaption></figure><figure><img src="website/docs/phase6/zones-ar-1440.jpg" alt="Delivery zone management, Arabic · RTL"><figcaption>Arabic · RTL · Phase 6 native test capture</figcaption></figure></div></section>
+<section class="page"><h1>Recipe management</h1><p>A1 and A2: base and selected-option ingredient requirements.</p><div class="screens"><figure><img src="website/docs/phase6/recipes-en-1440.jpg" alt="Recipe management, English · LTR"><figcaption>English · LTR · Phase 6 native test capture</figcaption></figure><figure><img src="website/docs/phase6/recipes-ar-1440.jpg" alt="Recipe management, Arabic · RTL"><figcaption>Arabic · RTL · Phase 6 native test capture</figcaption></figure></div></section>
+<section class="page"><h1>Stock movement history</h1><p>A2: the signed inventory ledger.</p><div class="screens"><figure><img src="website/docs/phase6/movements-en-1440.jpg" alt="Stock movement history, English · LTR"><figcaption>English · LTR · Phase 6 native test capture</figcaption></figure><figure><img src="website/docs/phase6/movements-ar-1440.jpg" alt="Stock movement history, Arabic · RTL"><figcaption>Arabic · RTL · Phase 6 native test capture</figcaption></figure></div></section>
+<section class="page"><h1>Supplier procurement</h1><p>A2 and A3: pending reorders, receipt and cancellation.</p><div class="screens"><figure><img src="website/docs/phase6/procurement-en-1440.jpg" alt="Supplier procurement, English · LTR"><figcaption>English · LTR · Phase 6 native test capture</figcaption></figure><figure><img src="website/docs/phase6/procurement-ar-1440.jpg" alt="Supplier procurement, Arabic · RTL"><figcaption>Arabic · RTL · Phase 6 native test capture</figcaption></figure></div></section>
+<section class="page"><h1>Administrator order list</h1><p>C5: administrator fulfillment queue.</p><div class="screens"><figure><img src="website/docs/phase6/admin-orders-en-1440.jpg" alt="Administrator order list, English · LTR"><figcaption>English · LTR · Phase 6 native test capture</figcaption></figure><figure><img src="website/docs/phase6/admin-orders-ar-1440.jpg" alt="Administrator order list, Arabic · RTL"><figcaption>Arabic · RTL · Phase 6 native test capture</figcaption></figure></div></section>
+<section class="page"><h1>Monthly sales report</h1><p>A5: monthly aggregation over the chosen date range.</p><div class="screens"><figure><img src="website/docs/phase6/monthly-en-1440.jpg" alt="Monthly sales report, English · LTR"><figcaption>English · LTR · Phase 6 native test capture</figcaption></figure><figure><img src="website/docs/phase6/monthly-ar-1440.jpg" alt="Monthly sales report, Arabic · RTL"><figcaption>Arabic · RTL · Phase 6 native test capture</figcaption></figure></div></section>
+<section class="page"><h1>Top customers report</h1><p>A5: customer spending and order count.</p><div class="screens"><figure><img src="website/docs/phase6/customers-en-1440.jpg" alt="Top customers report, English · LTR"><figcaption>English · LTR · Phase 6 native test capture</figcaption></figure><figure><img src="website/docs/phase6/customers-ar-1440.jpg" alt="Top customers report, Arabic · RTL"><figcaption>Arabic · RTL · Phase 6 native test capture</figcaption></figure></div></section>
+<section class="page"><h1>Best sellers report</h1><p>A5: aggregate product sales by quantity and revenue.</p><div class="screens"><figure><img src="website/docs/phase6/bestsellers-en-1440.jpg" alt="Best sellers report, English · LTR"><figcaption>English · LTR · Phase 6 native test capture</figcaption></figure><figure><img src="website/docs/phase6/bestsellers-ar-1440.jpg" alt="Best sellers report, Arabic · RTL"><figcaption>Arabic · RTL · Phase 6 native test capture</figcaption></figure></div></section>
+<section class="page"><h1>Pending supplier orders report</h1><p>A5: procurement orders that await receipt.</p><div class="screens"><figure><img src="website/docs/phase6/pending-en-1440.jpg" alt="Pending supplier orders report, English · LTR"><figcaption>English · LTR · Phase 6 native test capture</figcaption></figure><figure><img src="website/docs/phase6/pending-ar-1440.jpg" alt="Pending supplier orders report, Arabic · RTL"><figcaption>Arabic · RTL · Phase 6 native test capture</figcaption></figure></div></section>
+<section class="page"><h1>Our story</h1><p>Supplementary bilingual store information.</p><div class="screens"><figure><img src="website/docs/phase6/story-en-1440.jpg" alt="Our story, English · LTR"><figcaption>English · LTR · Phase 6 native test capture</figcaption></figure><figure><img src="website/docs/phase6/story-ar-1440.jpg" alt="Our story, Arabic · RTL"><figcaption>Arabic · RTL · Phase 6 native test capture</figcaption></figure></div></section>
+<section class="page"><h1>Frequently asked questions</h1><p>Supplementary current delivery areas, fees and times.</p><div class="screens"><figure><img src="website/docs/phase6/faq-en-1440.jpg" alt="Frequently asked questions, English · LTR"><figcaption>English · LTR · Phase 6 native test capture</figcaption></figure><figure><img src="website/docs/phase6/faq-ar-1440.jpg" alt="Frequently asked questions, Arabic · RTL"><figcaption>Arabic · RTL · Phase 6 native test capture</figcaption></figure></div></section>
+<section class="page"><h1>Contact preview</h1><p>Supplementary simulated local contact preview; no message is sent.</p><div class="screens"><figure><img src="website/docs/phase6/contact-en-1440.jpg" alt="Contact preview, English · LTR"><figcaption>English · LTR · Phase 6 native test capture</figcaption></figure><figure><img src="website/docs/phase6/contact-ar-1440.jpg" alt="Contact preview, Arabic · RTL"><figcaption>Arabic · RTL · Phase 6 native test capture</figcaption></figure></div></section></body></html>

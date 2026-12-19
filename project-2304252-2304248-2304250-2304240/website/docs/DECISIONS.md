@@ -1,5 +1,7 @@
 # Decisions
 
+- Phase 6 uses editable HTML/CSS printed by native Chrome, the DDL-derived SVG and physical data dictionary, Phase 4B/5 real purchase captures and 46 additional native bilingual screenshots. The group table preserves all four IDs with empty name, role and actual contribution placeholders. The README reproduces the scoped native account, test-only reset, Python and browser setup, review and report printing.
+
 - Phase 5 verifies the native installed project schema and runs the original smoke on empty disposable test fixtures, followed by independent reseeds for database, application and browser checks. Because the installed DDL matches the expected objects, this preserves the setup and restricted procedure grants without changing the server-wide trigger setting. The verification entry point enforces the coverage floor, compares development checksums across all 26 tables and verifies final test counts. Test image uploads are isolated from development uploads, and the test server is restricted to loopback.
 
 - Phase 5 rejects non-string validation inputs, invalid checkout actions and overlength current passwords before a password change. The original account, cart and transaction interfaces and Bayt Al-Bun visual system are retained. The new native tests exercise signed quote expiry, stale price/fee/promo, independent cart lines, session expiry, tampering, ownership, simultaneous duplicate payment/cancellation and simultaneous supplier receipt.

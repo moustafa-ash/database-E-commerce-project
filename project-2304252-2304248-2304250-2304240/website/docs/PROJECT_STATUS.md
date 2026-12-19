@@ -1,4 +1,12 @@
-# Project status — Phase 5 complete
+# Project status — Phase 6 prepared, fresh DDL pending
+
+Date: 2026-12-19. The submission-root README and editable HTML/CSS academic report with 71-page PDF are present. Phase 6 created 46 real bilingual screenshots from the native test application to cover the additional academic report screens. The academic report preserves placeholders for the names, roles and actual contributions of all four known student IDs.
+
+The new isolated checkout installed the pinned Python and browser requirements, compiled translations and reproduced the report with local assets. Its full native gate on the existing installation exited 0: 164 database tests (74.47s), 58 application tests (39.97s), 95.31% backend coverage and 478 bilingual Chrome interactions with the included axe checks clean. The native gate verified all project schema objects, runtime identities and grants, development checksums, clean test data and the original global trigger setting 0. These are fresh current results on the **installed DDL**.
+
+The scope-limited setup account cannot change the global trigger setting required for a fresh DDL installation with binary logging. The authorized DBA must temporarily enable the setting, then restore it and reapply the test runtime procedure grants after rebuild. The new [private GitHub repository](https://github.com/moustafa-ash/project-2304252-2304248-2304250-2304240) exists and local origin is configured. Upload awaits fresh DDL acceptance. See [Phase 6 verification](PHASE6_VERIFICATION.md) and [same-phase continuation](handoffs/phase-6.md).
+
+## Phase 5 complete (historical)
 
 Date: 2026-12-19. Branch: `phase-1`. The approved Bayt Al-Bun bilingual storefront and photographic Alexandria balcony hero are retained. The verified Phase 5 implementation is `b240849088ec2ca80d698d543fc2ec7bd8dee536`.
 

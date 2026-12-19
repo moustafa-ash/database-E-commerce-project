@@ -1,0 +1,47 @@
+@page { size: A4; margin: 14mm 16mm 13mm; }
+* { box-sizing: border-box; }
+html { color: #202820; font-family: Arial, sans-serif; font-size: 10.5pt; line-height: 1.37; }
+body { margin: 0; counter-reset: sheet; }
+.page { min-height: 267mm; break-after: page; position: relative; padding: 9mm 0 10mm; counter-increment: sheet; }
+.page:last-child { break-after: auto; }
+.page::before { content: "FINJAN  /  DATABASE SYSTEMS                                     ANU  •  FALL 2026"; display: block; color: #526746; border-bottom: 1px solid #b8c3ad; font-size: 8pt; letter-spacing: .7pt; padding-bottom: 3mm; margin-bottom: 6mm; }
+.page::after { content: "GROUP 2304252–2304248–2304250–2304240                                     " counter(sheet); display: block; position: absolute; bottom: 1mm; width: 100%; border-top: 1px solid #b8c3ad; padding-top: 2mm; font-size: 8pt; color: #526746; }
+.cover { background: #f7f4ea; padding: 17mm 10mm 12mm; }
+.cover::before { content: "ALEXANDRIA NATIONAL UNIVERSITY     /     FACULTY OF ENGINEERING"; }
+.cover::after { width: calc(100% - 20mm); }
+h1 { color: #385033; font-family: Georgia, serif; font-weight: 700; line-height: 1.05; font-size: 27pt; margin: 0 0 5mm; }
+.cover h1 { font-size: 46pt; margin-top: 14mm; }
+h2 { font-size: 17pt; color: #385033; margin: 3mm 0 2mm; line-height: 1.15; }
+h3 { color: #385033; font-size: 12pt; margin: 4mm 0 1mm; }
+p { margin: 2mm 0 3mm; }
+ul, ol { padding-left: 6mm; margin: 2mm 0 4mm; }
+li { margin: 1.4mm 0; }
+.eyebrow { color: #875539; text-transform: uppercase; letter-spacing: 1pt; font-weight: bold; font-size: 9pt; }
+.subtitle { font-size: 17pt; color: #526746; }
+.hero { width: 100%; height: 56mm; object-fit: cover; border-radius: 2mm; margin: 5mm 0; }
+table { border-collapse: collapse; width: 100%; margin: 3mm 0; font-size: 9.4pt; }
+th, td { border: 1px solid #d0d9c9; padding: 2mm; text-align: left; vertical-align: top; }
+th { color: #fff; background: #385033; }
+tr:nth-child(even) td { background: #f3f5ef; }
+code, pre { font-family: Consolas, monospace; overflow-wrap: anywhere; }
+pre { background: #f3f5ef; border-left: 2px solid #758d67; padding: 2.5mm; font-size: 8.7pt; white-space: pre-wrap; margin: 2mm 0; }
+.callout { background: #edf1e8; border-left: 3px solid #758d67; padding: 3mm; margin: 4mm 0; }
+.caution { background: #faeddf; border-color: #ae704e; }
+.small { font-size: 9pt; color: #3c493c; }
+figure { margin: 3mm 0; }
+figure img { width: 100%; object-fit: contain; border: 1px solid #c9d3c1; }
+figcaption { margin-top: 1mm; color: #465643; font-size: 9pt; }
+.erd { height: 201mm; border: 0; }
+.schema h3 { margin: 3mm 0 1mm; }
+.schema pre { margin: 1mm 0 2mm; font-size: 8.2pt; line-height: 1.25; }
+.screens { display: grid; grid-template-columns: 1fr; gap: 1mm; }
+.screens img { height: 91mm; object-fit: contain; }
+.screens.tall { grid-template-columns: 1fr 1fr; }
+.screens.tall img { height: 200mm; }
+.screens.tall figure { align-self: start; }
+@media screen {
+  body { background: #e4e8df; }
+  .page { width: 178mm; margin: 12mm auto; padding: 9mm 0 10mm; background: white; box-shadow: 0 1mm 5mm #0002; }
+  .cover { padding: 17mm 10mm 12mm; background: #f7f4ea; }
+}
+@media print { html { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }
