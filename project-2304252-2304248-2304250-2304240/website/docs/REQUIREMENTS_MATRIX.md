@@ -1,5 +1,26 @@
 # Requirement traceability
 
+## Phase 5 — final application verification
+
+All academic feature requirements A1–A5 and C1–C5 are implemented and verified against native MySQL with the approved bilingual UI. The complete native and browser evidence, including statement coverage, is in [PHASE5_VERIFICATION.md](PHASE5_VERIFICATION.md). Phase 6 will assemble the final academic report and submission.
+
+| Requirement | Phase 5 tested evidence |
+|---|---|
+| A1 | Native and bilingual desktop CRUD of suppliers, categories, inventory items, products, variants, option groups/options and recipes; activation/invalid parent guards; valid uploaded image and hostile-image rejection. |
+| A2 | Stock thresholds, quantities, ledger, adjustment, low-stock reorder, shared-recipe availability and concurrent competing last-unit and duplicate-reorder checks. |
+| A3 | Pending supplier order reception and cancellation in actual routes and browser flows; simultaneous receipt with exact stock and one ledger movement. |
+| A4 | Native fixed and percentage promo eligibility and limits, invalid dates, race on final use, stale discount rejection, successful BREW15 checkout at EGP 309.75 and released usage on cancellation. |
+| A5 | Daily/monthly totals, customer and product rankings, pending supplier orders and promotion reports independently reconciled to native facts. All six report types in both directions and three viewport sizes. |
+| C1 | Full browser signup/login/profile/address add-edit-delete/password-change/relogin/logout, session expiry and password revocation, duplicate registration, role injection and localized XSS escaping. |
+| C2 | Mixed-language queries, categories, price-range and sort, pagination, empty and unavailable results, configuration-aware availability, actual image/translation coverage and bilingual motion/keyboard checks. |
+| C3 | Persistent separate cart configurations, update/remove/clear, quantity and options validation, unchanged data on rejected configuration edits and cross-owner line rejection. |
+| C4 | Signed server totals, expired or tampered quote, stale price/fee/promo, foreign-customer replay rejection, concurrent duplicate checkout, decline/rollback and actual paid total and stock reconciliation. |
+| C5 | Customer history/detail, ownership checks, all allowed fulfillment transitions, invalid transitions and concurrent cancellation with exact per-inventory-item movement reversal and refunded payment. |
+| D1 | Phase 1 normalization evidence remains in DATABASE_DESIGN.md and ERD assets; final report narrative is Phase 6. |
+| D2 | Physical schema object verification, smoke plus 164 native database cases, runtime denials, server validation, CSRF, restrictive headers, image limits and malformed input handling. |
+| D3 | Real MySQL multi-connection transaction races, rollback, checkout token idempotency, ledger, receipt and cancellation; development data checksums remained identical. |
+| Coverage and bilingual acceptance | 58 application tests, 95.31% backend statement coverage, six browser scenarios with 478 screen/interaction checks and zero reported axe violations in the included checks, 40 new screenshots. `verify.py` exited 0. |
+
 ## Phase 4B — selected bilingual functional website
 
 The user explicitly approved Bayt Al-Bun Preview 4 with the realistic photographic hero. [UI verification evidence](UI_VERIFICATION.md) links representative captures, commands and results. The database and earlier Phase 1–3 traceability continue to apply.
@@ -19,7 +40,7 @@ The user explicitly approved Bayt Al-Bun Preview 4 with the realistic photograph
 | D2–D3 | Existing constrained schema, stored procedure calls and restricted runtime credentials remain in use. No physical schema, DML or grant modifications. Native route tests cover validation, ownership, transactions and regression behavior. |
 | Bilingual visual acceptance | Arabic RTL/effective Lalezar and Alexandria, English LTR/Fraunces and DM Sans, both directions on desktop/tablet/mobile, local imagery, status/error states, manual and reduced motion, keyboard and axe spot checks. Live FAQ queries zones; story, brewing and simulated contact pages are available. |
 
-The full Phase 5 security, concurrency, browser hardening and coverage gate, followed by Phase 6 final submission, remain assigned to those phases.
+The subsequent Phase 5 verification is recorded above. Final submission remains assigned to Phase 6.
 
 Final Phase 4B results were 34 application tests passed in 12.92 seconds, and six desktop/tablet/mobile browser scenarios with 430 screen and interaction checks, including automated accessibility spot checks. The additional service-error unit regression verified localized HTTP 503 rendering with an existing session during a simulated database connection failure.
 

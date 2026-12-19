@@ -1,5 +1,9 @@
 # Bayt Al-Bun real website — Phase 4B verification
 
+## Phase 5 regression
+
+The Phase 5 gate repeated and expanded the real browser scenarios with price pagination, address editing and deletion, password relogin/logout, and accessibility checks on the full admin management and report forms. All six scenario runs passed with 478 screen and interaction checks, up from 430 in Phase 4B. Forty new captures from the actual isolated workflow are stored under `phase5/`. The original clean-demo Phase 4B captures remain available. See [Phase 5 verification and screenshots](PHASE5_VERIFICATION.md).
+
 ## Selection and review
 
 The user explicitly selected Preview 4, Bayt Al-Bun (بيت البن), with the new realistic photographic hero on 19 December 2026.
