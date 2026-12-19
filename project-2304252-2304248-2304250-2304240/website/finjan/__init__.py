@@ -46,7 +46,7 @@ def create_app(config=None):
     if not app.testing and app.config["MYSQL_DATABASE"] != "finjan":
         raise RuntimeError("Development must use finjan.")
     Babel(app, locale_selector=lambda: getattr(g, "locale", "en"))
-    login.init_app(app)
+    login.init_app(app, add_context_processor=False)
     login.user_loader(load_user)
     CSRFProtect(app)
     app.teardown_appcontext(close_read_connection)
@@ -70,7 +70,13 @@ def create_app(config=None):
     def shared():
         def label(row, name="name"):
             return row[f"{name}_{getattr(g, 'locale', 'en')}"]
-        return dict(locale=getattr(g, "locale", "en"), label=label)
+        def image_url(path):
+            if path and path.startswith("uploads/"):
+                return url_for("admin.upload", filename=path.split("/")[-1])
+            return url_for("static", filename=path or "images/placeholder.webp")
+        # Resolve the user only when a template needs it, including when MySQL is unavailable.
+        return dict(locale=getattr(g, "locale", "en"), label=label, image_url=image_url,
+                    current_user=current_user)
 
     @app.get("/")
     def index():

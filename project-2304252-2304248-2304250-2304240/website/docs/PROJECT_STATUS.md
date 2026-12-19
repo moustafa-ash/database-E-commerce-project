@@ -1,14 +1,24 @@
-# Project status — Phase 4A complete
+# Project status — Phase 4B complete
 
-Date: 2026-12-19. Branch: `phase-1`. **Preview 4, Bayt Al-Bun, revised for review.** The user prefers this direction and requested changes first. Phase 4B has not started.
+Date: 2026-12-19. Branch: `phase-1`. **Approved Preview 4 — Bayt Al-Bun (بيت البن), realistic photographic hero.**
 
-The [revised preview](http://127.0.0.1:8001/preview-4/) pairs the animated illustrated balcony with nine photorealistic product images. Arabic uses Lalezar headings and Alexandria text. The bilingual V60 guide now uses a one-to-four-cup slider. The expanded browser suite passed 20 runs and the read-only catalog and unit checks passed 14 tests. See [revision evidence](DESIGN_PREVIEWS.md). Confirm the revised design before integrating it.
+The actual Flask/Jinja application at [Arabic storefront](http://127.0.0.1:5000/ar/) and [English storefront](http://127.0.0.1:5000/en/) now implements the selected visual system throughout the bilingual customer and administrator workflows. The imagery library includes 64 unique product photos and eight category photos at their seeded paths. The home panorama, pausable animated water, birds and steam, featured carousel, searchable and paginated catalog, grouped customization, relevant suggestions, V60 calculator, FAQ, story and simulated contact preview are integrated into the real application.
+
+The visual implementation preserves the Phase 3 runtime grants, database constraints and transactions, signed server quotation, persistent native cart, simulated payment, customer account/ownership and admin operations. A localized standalone error page can render when database authentication or connection is unavailable. Phase 4B native and browser checks, asset inspection and screenshots are in [UI_VERIFICATION.md](UI_VERIFICATION.md). Phase 5 remains the comprehensive full verification, hardening and coverage gate.
+
+The final native application rerun passed **34 tests in 12.92 seconds** (14 unit and 20 actual native MySQL integration cases). The complete Chrome workflow run passed all six locale/viewport combinations, with **430 screen and interaction checks** and zero reported violations in the included axe WCAG 2.0/2.1 A/AA spot checks. Both desktop sessions exercised real administrator CRUD, upload, recipe, procurement and stock operations. All six sessions exercised the real customer workflow and exact EGP 309.75 quote. The 72 seeded image files were verified as distinct, decodable WebPs and visually checked against the seeded catalog.
+
+Six further clean-demo browser checks verified the final report layouts/labels and identifier formatting, localized 404 pages, and clean catalog/admin captures. Native MySQL84 is running, with both schemas at 150 orders, 64 products and eight categories and global trigger setting 0. The real website and both saved Preview 4 references returned 200 after the test-only schema was restored. The test-only browser server has been stopped.
+
+## Phase 4A reference (historical)
+
+The [revised preview](http://127.0.0.1:8001/preview-4/) pairs the animated illustrated balcony with nine photorealistic product images. The optional photographic variant was subsequently approved. Arabic uses Lalezar headings and Alexandria text. The bilingual V60 guide uses a one-to-four-cup slider. The expanded browser suite passed 20 runs and the read-only catalog and unit checks passed 14 tests. See [revision evidence](DESIGN_PREVIEWS.md).
 
 ## Phase 4A verified previews
 
 Compare the [photographic hero](http://127.0.0.1:8001/preview-4/?hero=photo&lang=ar) with the [saved illustrated hero](http://127.0.0.1:8001/preview-4/?lang=ar). The two versions share the same menu, products, navigation and brew guide.
 
-All five directions are available in the [bilingual gallery](http://127.0.0.1:8001/). The existing Python service on 8000 was left intact. [Preview verification](DESIGN_PREVIEWS.md) includes individual links, ten screenshots, commands, the parallel-load issue and the sequential rerun. Final result was 20 passing browser flows plus 14 passing unit and read-only native catalog checks. Both schemas retained 150 orders. No database reset or Flask change. The user's choice is required before adapting the real site and completing the seeded image set.
+All five directions are available in the [bilingual gallery](http://127.0.0.1:8001/). The existing Python service on 8000 was left intact. [Preview verification](DESIGN_PREVIEWS.md) includes individual links, ten screenshots, commands, the parallel-load issue and the sequential rerun. Final Phase 4A result was 20 passing browser flows plus 14 passing unit and read-only native catalog checks. Both schemas retained 150 orders. No database reset or Flask change occurred during 4A. The subsequent explicit user selection authorized Phase 4B.
 
 ## Phase 3 verified implementation (2026-12-18)
 

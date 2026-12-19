@@ -1,1 +1,11 @@
-<!doctype html><html lang="{{ locale }}" dir="{{ 'rtl' if locale=='ar' else 'ltr' }}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{{ _('Unable to complete request') }}</title></head><body><main><h1>{{ _('Unable to complete request') }}</h1><p role="alert">{{ message }}</p><a href="{{ url_for('store.catalog') }}">{{ _('Catalog') }}</a></main></body></html>
+<!doctype html>
+<html lang="{{ locale }}" dir="{{ 'rtl' if locale=='ar' else 'ltr' }}">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ _('Unable to complete request') }} | Finjan</title>
+<link rel="icon" href="{{ url_for('static',filename='cup.svg') }}">
+<link rel="stylesheet" href="{{ url_for('static',filename='bayt.css') }}">
+</head>
+<body>
+<header><div class="bar"><a class="brand" href="{{ url_for('store.catalog') }}"><img src="{{ url_for('static',filename='cup.svg') }}" alt="">{{ 'فنجان' if locale=='ar' else 'Finjan' }}</a><a class="language" href="{{ url_for('store.catalog',locale='en' if locale=='ar' else 'ar') }}" lang="{{ 'en' if locale=='ar' else 'ar' }}">{{ 'English' if locale=='ar' else 'العربية' }}</a></div></header>
+<main id="main" class="inner"><div class="error-card"><h1>{{ _('Unable to complete request') }}</h1><p role="alert">{{ message }}</p><a class="primary" href="{{ url_for('store.catalog') }}">{{ _('Back to menu') }}</a></div></main>
+</body></html>

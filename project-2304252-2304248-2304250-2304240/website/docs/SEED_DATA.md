@@ -17,7 +17,7 @@ All seed identities, addresses and phone numbers are fictional. Phase 2 uses pub
 
 ## Image asset inventory
 
-The following paths are deterministic relative to the future website static asset root. Phase 4 will supply and visually inspect the WebP assets. The database stores the paths now so the later UI can link them consistently.
+The following paths are deterministic relative to `website/finjan/static`. Phase 4B supplied all 64 product WebPs and eight category WebPs. The nine approved Bayt Al-Bun photos were reused and 63 additional generated photos were exported from eight contact sheets, keeping the product and category files individually distinct. See the [catalogue contact sheet, products 001–032](phase4b/images-1.jpg), [products 033–064](phase4b/images-2.jpg), and visual verification in [UI_VERIFICATION.md](UI_VERIFICATION.md).
 
 | Category | Arabic label | Path |
 |---|---|---|

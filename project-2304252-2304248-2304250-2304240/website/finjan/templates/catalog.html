@@ -1,14 +1,41 @@
-{% extends 'base.html' %}{% block content %}
-<h1>{{ _('Products' if admin else 'Catalog') }}</h1>
-<form method="get">
+{% extends 'base.html' %}
+{% block main_class %}{{ 'inner admin' if admin else 'home' }}{% endblock %}
+{% block content %}
+{% if admin %}
+<div class="page-heading"><h1>{{ _('Admin') }}</h1><a class="primary" href="{{ url_for('admin.manage',table='products') }}">{{ _('Add product') }}</a></div>
+<div class="metrics">
+{% for value,title,route in [(metrics.products,'Active products','admin.catalog'),(metrics.low_stock,'Low stock','admin.inventory'),(metrics.procurement,'Pending supplier orders','admin.procurement'),(metrics.placed,'Placed orders','admin.orders')] %}
+<a href="{{ url_for(route) }}"><span>{{ _(title) }}</span><strong>{{ value }}</strong>{{ arrow() }}</a>{% endfor %}
+</div>
+{% elif home %}
+{% include 'hero.html' %}
+{% if featured %}
+<section id="picks" class="frame" aria-labelledby="pick-title">
+<div class="page-heading"><h2 id="pick-title">{{ _('Popular picks') }}</h2><div class="controls">
+<button id="rotate" type="button" aria-label="{{ _('Pause slideshow') }}" data-play="{{ _('Play slideshow') }}" data-pause="{{ _('Pause slideshow') }}">Ⅱ</button>
+<button class="previous" type="button" aria-label="{{ _('Previous picks') }}">{{ arrow() }}</button>
+<button class="next" type="button" aria-label="{{ _('Next picks') }}">{{ arrow() }}</button>
+</div></div>
+<div class="slides">{% for p in featured %}{{ card(p,'pick') }}{% endfor %}</div>
+</section>
+{% endif %}{% endif %}
+<section id="menu" class="{{ 'frame' if not admin }}" aria-labelledby="menu-title">
+<div class="page-heading">{% if admin or home %}<h2 id="menu-title">{{ _('Products' if admin else 'Menu') }}</h2>{% else %}<h1 id="menu-title">{{ _('Menu') }}</h1>{% endif %}</div>
+{% if not admin %}
+<div class="categories"><a class="category-all {{ 'selected' if not request.args.get('category') }}" href="{{ url_for('store.catalog',q=request.args.get('q'),min=request.args.get('min'),max=request.args.get('max'),sort=request.args.get('sort','name')) }}#menu">{{ _('All') }}</a>
+{% for c in categories %}<a class="category {{ 'selected' if request.args.get('category')==c.category_id|string }}" href="{{ url_for('store.catalog',category=c.category_id,q=request.args.get('q'),min=request.args.get('min'),max=request.args.get('max'),sort=request.args.get('sort','name')) }}#menu"><img src="{{ image_url(c.image_path) }}" alt="" loading="lazy" width="90" height="90"><span>{{ label(c) }}</span></a>{% endfor %}</div>
+{% endif %}
+<form method="get" action="{{ url_for(request.endpoint) }}#menu" class="filters">
 {{ field('q','Search',request.args.get('q',''),required=false) }}
-<label>{{ _('Category') }} <select name="category"><option value="">{{ _('All') }}</option>
+<label class="field">{{ _('Category') }}<select name="category"><option value="">{{ _('All') }}</option>
 {% for c in categories %}<option value="{{ c.category_id }}" {% if request.args.get('category')==c.category_id|string %}selected{% endif %}>{{ label(c) }}</option>{% endfor %}</select></label>
 {{ field('min','Minimum price',request.args.get('min',''),required=false) }}{{ field('max','Maximum price',request.args.get('max',''),required=false) }}
-<label>{{ _('Sort') }} <select name="sort">{% for value,title in [('name','Name'),('price','Lowest price'),('price_desc','Highest price'),('new','Newest')] %}<option value="{{ value }}" {% if request.args.get('sort')==value %}selected{% endif %}>{{ _(title) }}</option>{% endfor %}</select></label>
-<button>{{ _('Apply') }}</button></form>
-{% for p in products %}<article><h2><a href="{{ url_for('admin.manage',table='products',id=p.product_id) if admin else url_for('store.product',product_id=p.product_id) }}">{{ label(p) }}</a></h2><p>{{ label(p,'description') }}</p><p>{% if p.price is not none %}{{ p.price }} {{ _('EGP') }} · {% endif %}{{ _('Available' if p.available else 'Unavailable') }} {% if admin %}· {{ _('Active' if p.is_active else 'Inactive') }}{% endif %}</p></article>
-{% else %}<p>{{ _('No results') }}</p>{% endfor %}
-{% if page>1 %}<a href="{{ url_for(request.endpoint,q=request.args.get('q'),category=request.args.get('category'),min=request.args.get('min'),max=request.args.get('max'),sort=request.args.get('sort'),page=page-1) }}">{{ _('Previous') }}</a>{% endif %}
-{% if more %}<a href="{{ url_for(request.endpoint,q=request.args.get('q'),category=request.args.get('category'),min=request.args.get('min'),max=request.args.get('max'),sort=request.args.get('sort'),page=page+1) }}">{{ _('Next') }}</a>{% endif %}
+<label class="field">{{ _('Sort') }}<select name="sort">{% for value,title in [('name','Name'),('price','Lowest price'),('price_desc','Highest price'),('new','Newest')] %}<option value="{{ value }}" {% if request.args.get('sort')==value %}selected{% endif %}>{{ _(title) }}</option>{% endfor %}</select></label>
+<button class="primary">{{ _('Apply') }}</button></form>
+<div id="results" class="product-grid">
+{% for p in products %}{{ card(p,admin=admin) }}{% else %}<p class="notice">{{ _('No results') }}</p>{% endfor %}</div>
+<nav class="pagination" aria-label="{{ _('Pages') }}">
+{% if page>1 %}<a class="secondary" href="{{ url_for(request.endpoint,q=request.args.get('q'),category=request.args.get('category'),min=request.args.get('min'),max=request.args.get('max'),sort=request.args.get('sort','name'),page=page-1) }}#menu">{{ _('Previous') }}</a>{% endif %}
+{% if more %}<a class="primary" href="{{ url_for(request.endpoint,q=request.args.get('q'),category=request.args.get('category'),min=request.args.get('min'),max=request.args.get('max'),sort=request.args.get('sort','name'),page=page+1) }}#menu">{{ _('Next') }}</a>{% endif %}</nav>
+</section>
 {% endblock %}

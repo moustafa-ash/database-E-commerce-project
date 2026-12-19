@@ -49,6 +49,23 @@ def test_test_configuration_cannot_use_development():
         create_app(dict(TESTING=True,SECRET_KEY="example",MYSQL_PASSWORD="example",MYSQL_DATABASE="finjan"))
 
 
+def test_service_error_renders_with_an_existing_session(app, monkeypatch):
+    import pymysql
+
+    def unavailable():
+        raise pymysql.OperationalError(2003, "private database connection detail")
+
+    monkeypatch.setattr(db, "connect", unavailable)
+    client = app.test_client()
+    with client.session_transaction() as session:
+        session["_user_id"] = "1:1"
+    for locale in ("en", "ar"):
+        response = client.get(f"/{locale}/")
+        assert response.status_code == 503
+        assert f'lang="{locale}"' in response.get_data(as_text=True)
+        assert "private database connection detail" not in response.get_data(as_text=True)
+
+
 def test_procedure_retries_same_arguments(monkeypatch):
     import pymysql
     from contextlib import contextmanager

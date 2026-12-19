@@ -66,7 +66,7 @@ def addresses(customer):
 def cart(customer):
     header = db.one("SELECT * FROM carts WHERE customer_id=%s", (customer,))
     lines = db.select("""SELECT c.*,v.label_en,v.label_ar,v.price,v.product_id,v.is_active variant_active,
-        p.name_en,p.name_ar,p.is_active product_active
+        p.name_en,p.name_ar,p.image_path,p.is_active product_active
         FROM cart_items c JOIN product_variants v USING(variant_id) JOIN products p USING(product_id)
         WHERE cart_id=%s ORDER BY cart_item_id""", (header["cart_id"],))
     for line in lines:

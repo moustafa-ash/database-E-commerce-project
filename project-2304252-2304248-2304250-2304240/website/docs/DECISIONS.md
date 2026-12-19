@@ -1,5 +1,11 @@
 # Decisions
 
+- 2026-12-19. The user explicitly selected Preview 4, Bayt Al-Bun (بيت البن), and its new realistic photographic hero for Phase 4B. The illustrated and photographic previews remain available for comparison on port 8001. The production-style Flask storefront uses the photographic panorama with independent reflections, birds, steam, a pausable featured carousel, ivory/olive/terracotta styling, Lalezar and Alexandria in Arabic, and Fraunces and DM Sans in English.
+
+- Phase 4B links the actual database catalog and exact existing server-side checkout to the Jinja interface. Featured and recommended products are curated from active, available database items. Product cards and categories use seeded paths or validated upload paths. The product detail estimate uses real rendered variant and option prices for immediate feedback; checkout and stock decisions remain authoritative on the server. Contact previews stay local and unsaved. FAQ delivery zones, fees and times use current active database rows. The administrator dashboard counts real products, threshold stock, pending supplier orders and placed orders via existing restricted grants. No DDL, DML or runtime grant modifications are required.
+
+- Phase 4B uses a separate loopback browser-test server with the existing test-restricted principal, explicit schema verification and a test-only response header. Native and browser write tests run against the disposable test schema. The real review site runs on port 5000 using the development schema.
+
 - 2026-12-19. Keep the illustrated Preview 4 as the default saved at `154b405`. A separate `?hero=photo` URL offers the same bilingual storefront with a generated photographic balcony. Changing languages preserves the comparison choice. Await explicit approval of the hero before Phase 4B.
 
 - 2026-12-19. Preview 4 keeps the drawn balcony hero. The product shots use photorealistic generated seaside imagery in the same palette. Reuse the local Lalezar 400 and Alexandria variable fonts for the Arabic headings and body respectively, matching Mizaj’s public CSS. Native range input supports RTL, touch and keyboard brewing adjustments.

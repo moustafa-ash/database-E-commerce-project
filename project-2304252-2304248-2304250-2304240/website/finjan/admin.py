@@ -2,7 +2,8 @@ from datetime import timezone
 from uuid import uuid4
 from pathlib import Path
 
-from flask import Blueprint, abort, current_app, redirect, render_template, request, send_from_directory, url_for
+from flask import Blueprint, abort, current_app, flash, redirect, render_template, request, send_from_directory, url_for
+from flask_babel import gettext
 from PIL import Image, UnidentifiedImageError
 
 from . import db, repository as repo, services, validation as v
@@ -109,7 +110,11 @@ def catalog():
         detail=repo.product(row["product_id"],True)
         services.availability(detail)
         row["available"]=any(variant["available"] for variant in detail["variants"])
-    return render_template("catalog.html",products=rows,page=page,more=more,admin=True,
+    metrics=db.one("""SELECT (SELECT COUNT(*) FROM products WHERE is_active) products,
+        (SELECT COUNT(*) FROM stock WHERE quantity<=reorder_threshold) low_stock,
+        (SELECT COUNT(*) FROM supplier_orders WHERE status='Pending') procurement,
+        (SELECT COUNT(*) FROM orders WHERE status='Placed') placed""")
+    return render_template("catalog.html",products=rows,page=page,more=more,admin=True,metrics=metrics,
                            categories=db.select("SELECT * FROM categories"))
 
 
@@ -167,6 +172,7 @@ def manage(table):
             if image:
                 (Path(current_app.instance_path)/image).unlink(missing_ok=True)
             raise
+        flash(gettext("Changes saved"))
         return redirect(url_for("admin.manage",table=table))
     rows=db.select(f"SELECT * FROM {table} ORDER BY {key} DESC")
     edit=v.integer(request.args,"id") if request.args.get("id") else None
@@ -207,6 +213,7 @@ def recipes(variant_id):
                 quantity=v.decimal(data,"required_quantity",0.001,999999999,3)
                 cursor.execute(f"INSERT INTO {table}({columns},required_quantity) VALUES({','.join(['%s']*(len(values)+1))}) "
                                "ON DUPLICATE KEY UPDATE required_quantity=%s",(*values,quantity,quantity))
+        flash(gettext("Changes saved"))
         return redirect(url_for("admin.recipes",variant_id=variant_id))
     return render_template("recipes.html",variant=variant,groups=repo.groups(variant["product_id"],True),
                            inventory=db.select("SELECT * FROM inventory_items"),
@@ -235,6 +242,7 @@ def inventory():
             db.call("adjust_stock",current_user.id,item,v.decimal(data,"quantity",-999999999,999999999,3),v.text(data,"reason",255))
         else:
             db.call("create_reorder",current_user.id,item,v.decimal(data,"quantity",0.001,999999999,3))
+        flash(gettext("Changes saved"))
         return redirect(url_for("admin.inventory"))
     return render_template("inventory.html",items=db.select("""SELECT i.*,s.quantity,s.reorder_threshold,
         sp.name supplier_name,so.supplier_order_id pending_order_id FROM inventory_items i JOIN stock s USING(inventory_item_id)
@@ -258,6 +266,7 @@ def procurement():
         action=v.choice(request.form,"action",("receive","cancel"))
         db.call("receive_supplier_order" if action=="receive" else "cancel_supplier_order",
                 current_user.id,v.integer(request.form,"id"))
+        flash(gettext("Changes saved"))
         return redirect(url_for("admin.procurement"))
     rows=db.select("""SELECT so.*,i.name_en,i.name_ar,i.unit,s.name supplier_name FROM supplier_orders so
         JOIN inventory_items i USING(inventory_item_id) JOIN suppliers s ON s.supplier_id=so.supplier_id ORDER BY so.created_at DESC""")
@@ -277,6 +286,7 @@ def order(order_id):
     if request.method=="POST":
         status=v.choice(request.form,"status",("Preparing","Ready","Out for Delivery","Delivered"))
         db.call("update_order_status",current_user.id,order_id,status)
+        flash(gettext("Changes saved"))
         return redirect(url_for("admin.order",order_id=order_id))
     return render_template("order.html",order=row,admin=True)
 

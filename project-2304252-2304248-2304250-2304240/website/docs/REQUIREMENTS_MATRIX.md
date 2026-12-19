@@ -1,5 +1,28 @@
 # Requirement traceability
 
+## Phase 4B — selected bilingual functional website
+
+The user explicitly approved Bayt Al-Bun Preview 4 with the realistic photographic hero. [UI verification evidence](UI_VERIFICATION.md) links representative captures, commands and results. The database and earlier Phase 1–3 traceability continue to apply.
+
+| Requirement | Implemented interface and Phase 4B evidence |
+|---|---|
+| A1 | Searchable database-backed admin catalog; category, supplier, product, variant, recipe, option group/option and upload forms. Browser creation, upload, recipe and activation in both languages. |
+| A2 | Actual dashboard counts, stock threshold and low-stock display, movement lists, adjustment and reorder controls. Browser threshold, adjustment and reorder with a test inventory item. |
+| A3 | Procurement status and receive/cancel controls backed by transaction procedures. Browser receipt and cancellation; native duplicate-receipt and stock reconciliation regression. |
+| A4 | Localized promo CRUD and real signed checkout discount, including browser promo creation and BREW15 purchase. |
+| A5 | All six report types, dates and category/supplier filters, responsive accessible table regions and native reporting regression. |
+| C1 | Bilingual signup, login, logout, account/password and addresses with status/error feedback. Browser signup, profile edit, address, password change, and localized navigation. |
+| C2 | Photographic animated storefront, actual available popular picks, all eight category images, searchable paginated menu, real availability and product recommendations. Native seed/asset matching and browser bilingual search, filter and unavailable-item checks. |
+| C3 | Real independently configurable cart lines, radio choices for variants/options, visible item estimate, notes and quantity edit. Browser edit selection persistence and cart totals; server validates options and exact requirements. |
+| C4 | Actual delivery address, reviewable signed quote, discount and simulated approve/decline. Browser EGP 309.75 total, decline/retry and checkout; native procedure and payment/stock reconciliation. |
+| C5 | Orders, order detail, localized fulfillment tracker and eligible cancellation. Browser order history, cancellation at mobile width and all administrator fulfillment steps at desktop/tablet widths. |
+| D2–D3 | Existing constrained schema, stored procedure calls and restricted runtime credentials remain in use. No physical schema, DML or grant modifications. Native route tests cover validation, ownership, transactions and regression behavior. |
+| Bilingual visual acceptance | Arabic RTL/effective Lalezar and Alexandria, English LTR/Fraunces and DM Sans, both directions on desktop/tablet/mobile, local imagery, status/error states, manual and reduced motion, keyboard and axe spot checks. Live FAQ queries zones; story, brewing and simulated contact pages are available. |
+
+The full Phase 5 security, concurrency, browser hardening and coverage gate, followed by Phase 6 final submission, remain assigned to those phases.
+
+Final Phase 4B results were 34 application tests passed in 12.92 seconds, and six desktop/tablet/mobile browser scenarios with 430 screen and interaction checks, including automated accessibility spot checks. The additional service-error unit regression verified localized HTTP 503 rendering with an existing session during a simulated database connection failure.
+
 ## Phase 4A visual evidence
 
 Preview 4 also offers a [photographic hero](DESIGN_PREVIEWS.md) for comparison. Tests cover the default illustration, the optional photo, motion and pause, reduced motion on reload, and retaining the hero across RTL/LTR switches.
@@ -8,7 +31,7 @@ Preview 4 also offers a [photographic hero](DESIGN_PREVIEWS.md) for comparison. 
 
 The [Preview 4 revision](DESIGN_PREVIEWS.md) extends C2 browsing with featured slides, a full searchable preview grid and product recommendations. It adds bilingual informational pages, rounded product choices and pausable animation. The preview smoke suite covers the added navigation, arithmetic, reduced motion and contact preview. These additions are design feedback, separate from academic requirements.
 
-All five [bilingual static previews](DESIGN_PREVIEWS.md) passed the same 20 combined browser scenarios. These are mock interactions only. Phase 3 remains the implementation evidence for the backend. Explicit selection and application to Flask are pending.
+All five [bilingual static previews](DESIGN_PREVIEWS.md) passed the same 20 combined browser scenarios. Those static interactions are mock demonstrations. The explicit selection and application to Flask are documented in Phase 4B above.
 
 | Area | Screens and checks |
 |---|---|

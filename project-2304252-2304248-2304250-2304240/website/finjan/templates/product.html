@@ -1,9 +1,21 @@
-{% extends 'base.html' %}{% block content %}<h1>{{ label(product) }}</h1><p>{{ label(product,'description') }}</p>
-{% if product.image_path.startswith('uploads/') %}<img src="{{ url_for('admin.upload',filename=product.image_path.split('/')[-1]) }}" alt="{{ label(product) }}" width="240">{% endif %}
+{% extends 'base.html' %}
+{% block title %}{{ label(product) }} | Finjan{% endblock %}
+{% block content %}
+<a class="back" href="{{ url_for('store.catalog',category=product.category_id) }}#menu">{{ _('Back to menu') }}</a>
+<div class="detail">
+<div class="detail-photo"><img src="{{ image_url(product.image_path) }}" alt="{{ label(product) }}" width="720" height="720"></div>
+<div class="detail-copy"><h1>{{ label(product) }}</h1><p class="lead">{{ label(product,'description') }}</p>
 {% if current_user.is_authenticated and current_user.role=='Customer' %}
-<form method="post" action="{{ url_for('store.cart') }}">{{ csrf() }}<input type="hidden" name="action" value="{{ 'update' if line else 'add' }}">{% if line %}<input type="hidden" name="line_id" value="{{ line.cart_item_id }}">{% endif %}
-<label>{{ _('Variant') }} <select name="variant_id" required>{% for item in product.variants %}<option value="{{ item.variant_id }}" {% if line and line.variant_id==item.variant_id %}selected{% endif %}>{{ label(item,'label') }} · {{ item.price }} {{ _('EGP') }} · {{ _('Available' if item.available else 'Unavailable') }}</option>{% endfor %}</select></label>
-{% for group in product.groups %}<p><label>{{ label(group) }} <select name="option_id" {% if group.is_required %}required{% endif %}>{% if not group.is_required %}<option value="">{{ _('None') }}</option>{% endif %}{% for option in group.options %}<option value="{{ option.option_id }}" {% if (line and option.option_id in line.options|map(attribute='option_id')|list) or (not line and option.is_default) %}selected{% endif %}>{{ label(option) }} (+{{ option.price_delta }})</option>{% endfor %}</select></label></p>{% endfor %}
-{{ field('quantity','Quantity',line.quantity if line else 1,'number') }}{{ field('notes','Notes',line.notes if line else '',required=false) }}<button>{{ _('Update' if line else 'Add to cart') }}</button></form>
-{% else %}{% for item in product.variants %}<p>{{ label(item,'label') }} · {{ item.price }} {{ _('EGP') }} · {{ _('Available' if item.available else 'Unavailable') }}</p>{% endfor %}<a href="{{ url_for('store.login') }}">{{ _('Log in') }}</a>{% endif %}
+<form method="post" action="{{ url_for('store.cart') }}" class="customization">{{ csrf() }}<input type="hidden" name="action" value="{{ 'update' if line else 'add' }}">{% if line %}<input type="hidden" name="line_id" value="{{ line.cart_item_id }}">{% endif %}
+{% set available_variants=product.variants|selectattr('available')|list %}
+<fieldset><legend>{{ _('Variant') }}</legend><div class="choices">{% for item in product.variants %}<label><input type="radio" name="variant_id" value="{{ item.variant_id }}" data-price="{{ item.price }}" {% if (line and line.variant_id==item.variant_id) or (not line and available_variants and available_variants[0].variant_id==item.variant_id) %}checked{% endif %} {% if not item.available and not (line and line.variant_id==item.variant_id) %}disabled{% endif %} required><span>{{ label(item,'label') }}<small><bdi>{{ item.price }}</bdi> {{ _('EGP') }} · {{ _('Available' if item.available else 'Unavailable') }}</small></span></label>{% endfor %}</div></fieldset>
+{% for group in product.groups %}<fieldset><legend>{{ label(group) }}</legend><div class="choices">{% if not group.is_required %}<label><input type="radio" name="option_{{ group.group_id }}" value="" data-price="0" {% if (line and group.group_id not in line.options|map(attribute='group_id')|list) or (not line and not group.options|selectattr('is_default')|list) %}checked{% endif %}><span>{{ _('None') }}</span></label>{% endif %}{% for option in group.options %}<label><input type="radio" name="option_{{ group.group_id }}" value="{{ option.option_id }}" data-price="{{ option.price_delta }}" {% if group.is_required %}required{% endif %} {% if (line and option.option_id in line.options|map(attribute='option_id')|list) or (not line and option.is_default) %}checked{% endif %}><span>{{ label(option) }} {% if option.price_delta %}<small><bdi dir="ltr">+{{ option.price_delta }}</bdi> {{ _('EGP') }}</small>{% endif %}</span></label>{% endfor %}</div></fieldset>{% endfor %}
+{{ field('quantity','Quantity',line.quantity if line else 1,'number') }}<label class="field">{{ _('Notes') }}<textarea name="notes" maxlength="500" rows="2" dir="auto">{{ line.notes or '' if line else '' }}</textarea></label>
+{% if available_variants %}
+<p class="configuration-total">{{ _('Estimated item total') }} <strong><bdi><output id="configured-price"></output></bdi> {{ _('EGP') }}</strong></p>
+{% else %}<p class="notice" role="status">{{ _('Product unavailable') }}</p>{% endif %}
+<button class="primary" {% if not available_variants %}disabled{% endif %}>{{ _('Update' if line else 'Add to cart') }} {{ arrow() }}</button></form>
+{% else %}<div class="variant-list">{% for item in product.variants %}<p>{{ label(item,'label') }} · <bdi>{{ item.price }}</bdi> {{ _('EGP') }} · {{ _('Available' if item.available else 'Unavailable') }}</p>{% endfor %}</div><a class="primary" href="{{ url_for('store.login') }}">{{ _('Log in') }} {{ arrow() }}</a>{% endif %}
+</div></div>
+{% if related %}<section class="related"><h2>{{ _('You might also like') }}</h2><div class="product-grid">{% for p in related %}{{ card(p) }}{% endfor %}</div></section>{% endif %}
 {% endblock %}

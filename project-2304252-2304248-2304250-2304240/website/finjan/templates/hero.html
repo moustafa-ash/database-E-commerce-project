@@ -1,0 +1,12 @@
+<section class="balcony photographic paused">
+<div class="seascape" aria-hidden="true">
+<img src="{{ url_for('static',filename='images/hero.webp') }}" alt="" fetchpriority="high" width="2021" height="778">
+<canvas width="1410" height="270"></canvas>
+<svg viewBox="0 0 2021 778" class="tide">
+<g class="steam"><path d="M1520 478q20-27-3-52t4-61"/><path d="M1550 484q20-27-3-52t4-62"/></g>
+{% for y,size in [(0,1),(84,0.66),(30,0.78),(112,0.49)] %}<g class="flight bird-{{ loop.index }}"><g transform="translate(0,{{ y }}) scale({{ size }})" class="gull">
+<path class="wings" d="M-49 -17Q-23 -19 0 0Q21 -22 49 -20Q18 -14 0 9Q-24 -10 -49 -17Z"/><path d="M-9 2Q-1 -6 7 2L13 3L5 5L-1 10Z"/></g></g>{% endfor %}
+</svg></div>
+<div class="invitation"><h1>{{ _('Coffee by') }} <em>{{ _('the sea') }}</em></h1><p>{{ _('From our Alexandria café to your doorstep.') }}</p><a class="primary" href="#menu">{{ _('Explore menu') }} {{ arrow() }}</a></div>
+<button id="motion" type="button" aria-label="{{ _('Pause seaside animation') }}" data-play="{{ _('Play seaside animation') }}" data-pause="{{ _('Pause seaside animation') }}">Ⅱ</button>
+</section>

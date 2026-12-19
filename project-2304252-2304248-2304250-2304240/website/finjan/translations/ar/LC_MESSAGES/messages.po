@@ -624,3 +624,219 @@ msgstr "عدد الاستخدامات"
 
 msgid "total_discount"
 msgstr "إجمالي الخصم"
+
+msgid "Skip to content"
+msgstr "انتقل إلى المحتوى"
+
+msgid "Menu"
+msgstr "القائمة"
+
+msgid "Coffee beans"
+msgstr "حبوب القهوة"
+
+msgid "Brew guide"
+msgstr "طريقة التحضير"
+
+msgid "Our story"
+msgstr "حكايتنا"
+
+msgid "FAQs"
+msgstr "أسئلة"
+
+msgid "Contact us"
+msgstr "تواصل معنا"
+
+msgid "Account"
+msgstr "الحساب"
+
+msgid "Alexandria, Egypt"
+msgstr "الإسكندرية، مصر"
+
+msgid "Add product"
+msgstr "إضافة منتج"
+
+msgid "Active products"
+msgstr "المنتجات النشطة"
+
+msgid "Placed orders"
+msgstr "الطلبات الجديدة"
+
+msgid "Popular picks"
+msgstr "اختيارات الكل بيحبّها"
+
+msgid "Previous picks"
+msgstr "الاختيارات السابقة"
+
+msgid "Next picks"
+msgstr "الاختيارات التالية"
+
+msgid "Play slideshow"
+msgstr "شغّل العرض"
+
+msgid "Pause slideshow"
+msgstr "أوقف العرض"
+
+msgid "Pages"
+msgstr "الصفحات"
+
+msgid "Coffee by"
+msgstr "قهوة على"
+
+msgid "the sea"
+msgstr "البحر"
+
+msgid "From our Alexandria café to your doorstep."
+msgstr "من بيت البن في إسكندرية لحد باب بيتك."
+
+msgid "Explore menu"
+msgstr "تصفّح المنيو"
+
+msgid "Play seaside animation"
+msgstr "شغّل حركة البحر"
+
+msgid "Pause seaside animation"
+msgstr "أوقف حركة البحر"
+
+msgid "Back to menu"
+msgstr "العودة إلى القائمة"
+
+msgid "You might also like"
+msgstr "ممكن يعجبك كمان"
+
+msgid "A V60 at home"
+msgstr "قهوة مقطّرة في البيت"
+
+msgid "How many cups?"
+msgstr "هتحضّر كام فنجان؟"
+
+msgid "Rinse the paper filter in the dripper with hot water. Discard the rinse water."
+msgstr "اشطف الفلتر الورقي في القمع بمياه سخنة، وبعدها فضّي المياه."
+
+msgid "g of medium-ground coffee. Level the bed."
+msgstr "جرام بن مطحون وسط وسوّي سطح البن."
+
+msgid "Pour"
+msgstr "صبّ"
+
+msgid "g of hot water over the grounds. Wait 30 seconds."
+msgstr "جرام مياه سخنة على البن واستنى ٣٠ ثانية."
+
+msgid "Pour slowly in circles until the scale reads"
+msgstr "كمّل الصبّ بالراحة في دواير لحد ما الميزان يوصل إلى"
+
+msgid "g in total. Let it drain and serve."
+msgstr "جرام إجمالي. استنى لحد ما القهوة تتصفّى وقدّمها."
+
+msgid "Choose your beans"
+msgstr "اختار البن"
+
+msgid "A seat on the Corniche"
+msgstr "كرسي على الكورنيش"
+
+msgid "Pull up a chair. A spoon taps the rim of a cup, the shutters open, and the first sail of the morning slips past the citadel. That’s our favourite hour in Alexandria."
+msgstr "قرّب كرسيك. معلقة بتخبط في طرف الفنجان، والشبابيك بتتفتح، وأول مركب شراعي بيعدّي قدام القلعة. ده أكتر وقت بنحبّه في إسكندرية."
+
+msgid "We named our café Finjan after the little cup that gives us an excuse to stay a bit longer. At Bayt Al-Bun, the espresso we pour here and the house blend you take home start with the same beans."
+msgstr "سمّينا المكان فنجان، على اسم الحاجة الصغيرة اللي بتخلّينا نطوّل القعدة شوية. في بيت البن، الإسبريسو اللي بتشربه هنا وخلطة الدار اللي بتاخدها معاك بيتحضّروا من نفس البن."
+
+msgid "Try our house blend"
+msgstr "جرّب خلطة الدار"
+
+msgid "Where do you deliver?"
+msgstr "بتوصّلوا فين؟"
+
+msgid "Check the delivery time and fee for each active area in Alexandria."
+msgstr "شوف وقت التوصيل وتكلفته لكل منطقة متاحة في إسكندرية."
+
+msgid "Can I choose a milk alternative?"
+msgstr "فيه بدائل للحليب؟"
+
+msgid "Available milk choices and extra prices appear on each drink’s product page."
+msgstr "اختيارات الحليب المتاحة والأسعار الإضافية موجودة في صفحة كل مشروب."
+
+msgid "Which grind should I order?"
+msgstr "أختار أنهي درجة طحن؟"
+
+msgid "Choose whole beans for your own grinder, medium for a V60, or fine for espresso."
+msgstr "اختار حبوب كاملة لو عندك مطحنة، وطحن وسط للقهوة المقطّرة، وناعم للإسبريسو."
+
+msgid "How do I use a discount?"
+msgstr "أستخدم الخصم إزاي؟"
+
+msgid "Enter a promotion code at checkout. Eligible discounts apply to the subtotal before delivery."
+msgstr "اكتب كود الخصم عند إتمام الطلب. الخصم المتاح بيتحسب على الإجمالي قبل التوصيل."
+
+msgid "Will I be charged?"
+msgstr "هل هدفع فلوس؟"
+
+msgid "Payment is simulated. Your cart and orders are stored in your account."
+msgstr "الدفع للتجربة فقط. سلتك وطلباتك محفوظة في حسابك."
+
+msgid "Ask a question"
+msgstr "اسألنا"
+
+msgid "Need help with a drink, an order or delivery in Alexandria?"
+msgstr "عندك سؤال عن مشروب، طلب أو توصيل في إسكندرية؟"
+
+msgid "Topic"
+msgstr "الموضوع"
+
+msgid "Coffee"
+msgstr "القهوة"
+
+msgid "My order"
+msgstr "طلبي"
+
+msgid "Delivery"
+msgstr "التوصيل"
+
+msgid "Your message"
+msgstr "رسالتك"
+
+msgid "Demo only. Nothing is sent or saved."
+msgstr "للتجربة فقط. الرسالة مش هتتبعت ولا هتتحفظ."
+
+msgid "Preview message"
+msgstr "معاينة الرسالة"
+
+msgid "Choose an address and review your total."
+msgstr "اختر عنوانًا وراجع إجمالي الطلب."
+
+msgid "Account created. You can now log in."
+msgstr "تم إنشاء الحساب. يمكنك تسجيل الدخول الآن."
+
+msgid "Changes saved"
+msgstr "تم حفظ التغييرات"
+
+msgid "Password changed. Please log in again."
+msgstr "تم تغيير كلمة المرور. يرجى تسجيل الدخول مجددًا."
+
+msgid "Address removed"
+msgstr "تم حذف العنوان"
+
+msgid "Cart updated"
+msgstr "تم تحديث السلة"
+
+msgid "Order placed successfully"
+msgstr "تم تسجيل الطلب بنجاح"
+
+msgid "Order cancelled"
+msgstr "تم إلغاء الطلب"
+
+msgid "Saved addresses"
+msgstr "العناوين المحفوظة"
+
+msgid "Current image"
+msgstr "الصورة الحالية"
+
+msgid "Pending reorder"
+msgstr "طلب توريد قيد الانتظار"
+
+msgid "Existing records"
+msgstr "السجلات الحالية"
+
+msgid "Estimated item total"
+msgstr "الإجمالي التقديري للمنتج"
+
+msgid "Administration menu"
+msgstr "قائمة الإدارة"

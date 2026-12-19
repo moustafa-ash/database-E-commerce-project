@@ -1,5 +1,6 @@
 from uuid import uuid4
-from flask import Blueprint, abort, g, redirect, render_template, request, session, url_for
+from flask import Blueprint, abort, flash, g, redirect, render_template, request, session, url_for
+from flask_babel import gettext
 from flask_login import current_user, login_user, logout_user
 from itsdangerous import URLSafeTimedSerializer, BadSignature
 from flask import current_app
@@ -27,8 +28,39 @@ def catalog():
         detail = repo.product(row["product_id"])
         services.availability(detail)
         row["available"] = any(variant["available"] for variant in detail["variants"])
-    return render_template("catalog.html", products=rows, page=page, more=more,
+    home = not request.args
+    featured = []
+    if home:
+        featured = suggestions((9, 2, 33, 50, 17, 25, 41, 12), 8)
+    return render_template("catalog.html", products=rows, page=page, more=more, featured=featured, home=home,
                            categories=db.select("SELECT * FROM categories ORDER BY category_id"))
+
+
+def suggestions(ids, limit):
+    rows = []
+    for identifier in ids:
+        try:
+            item = repo.product(identifier)
+        except db.Invalid as error:
+            if error.status == 404:
+                continue
+            raise
+        services.availability(item)
+        prices = [variant["price"] for variant in item["variants"] if variant["available"]]
+        if prices:
+            item.update(price=min(prices), available=True)
+            rows.append(item)
+        if len(rows) == limit:
+            break
+    return rows
+
+
+@bp.get("/info/<page>")
+def info(page):
+    if page not in ("brew", "story", "faq", "contact"):
+        abort(404)
+    zones = db.select("SELECT * FROM delivery_zones WHERE is_active ORDER BY zone_id") if page == "faq" else []
+    return render_template("info.html", info_page=page, zones=zones)
 
 
 @bp.get("/product/<int:product_id>")
@@ -44,7 +76,9 @@ def product(product_id):
                      if row["cart_item_id"] == line_id and row["product_id"] == product_id), None)
         if not line:
             abort(404)
-    return render_template("product.html", product=item, line=line)
+    choices = (33, 25, 17, 12) if item["product_type"] != "Drink" else (33, 9, 2, 41)
+    related = suggestions((identifier for identifier in choices if identifier != product_id), 3)
+    return render_template("product.html", product=item, line=line, related=related)
 
 
 @bp.post("/language")
@@ -54,6 +88,9 @@ def language():
     if current_user.is_authenticated:
         with db.transaction(current_user.id) as cursor:
             cursor.execute("UPDATE users SET preferred_locale=%s WHERE user_id=%s", (locale,current_user.id))
+    previous = request.form.get("return_to", "")
+    if previous.startswith(("/en/", "/ar/")) and "\\" not in previous and all(ord(char) >= 32 for char in previous):
+        return redirect(f"/{locale}{previous[3:]}")
     return redirect(url_for("admin.catalog" if current_user.is_authenticated and current_user.role=="Admin" else "store.catalog",locale=locale))
 
 
@@ -61,6 +98,7 @@ def language():
 def signup():
     if request.method == "POST":
         accounts.register(request.form,g.locale)
+        flash(gettext("Account created. You can now log in."))
         return redirect(url_for("store.login"))
     return render_template("account.html", mode="signup")
 
@@ -94,6 +132,7 @@ def profile():
             cursor.execute("UPDATE users SET email=%s WHERE user_id=%s",(v.email(data),current_user.id))
             cursor.execute("UPDATE customer_profiles SET first_name=%s,last_name=%s,phone=%s WHERE user_id=%s",
                            (v.text(data,"first_name",80),v.text(data,"last_name",80),v.text(data,"phone",30),current_user.id))
+        flash(gettext("Changes saved"))
         return redirect(url_for("store.profile"))
     row = db.one("SELECT u.email,p.* FROM users u JOIN customer_profiles p USING(user_id) WHERE u.user_id=%s",(current_user.id,))
     return render_template("account.html",mode="profile",profile=row)
@@ -111,6 +150,7 @@ def password():
                            (accounts.hasher.hash(v.password(request.form)),current_user.id))
         logout_user()
         session.clear()
+        flash(gettext("Password changed. Please log in again."))
         return redirect(url_for("store.login"))
     return render_template("account.html", mode="password")
 
@@ -130,6 +170,7 @@ def addresses():
                     abort(404)
                 if action=="delete":
                     cursor.execute("DELETE FROM addresses WHERE address_id=%s",(identifier,))
+                    flash(gettext("Address removed"))
                     return redirect(url_for("store.addresses"))
             zone = v.integer(data,"zone_id")
             cursor.execute("SELECT zone_id FROM delivery_zones WHERE zone_id=%s AND is_active",(zone,))
@@ -143,6 +184,7 @@ def addresses():
             else:
                 cursor.execute("UPDATE addresses SET zone_id=%s,street=%s,building=%s,apartment=%s,instructions=%s WHERE address_id=%s",
                                (*fields,identifier))
+        flash(gettext("Changes saved"))
         return redirect(url_for("store.addresses"))
     return render_template("addresses.html",addresses=repo.addresses(current_user.id),
                            zones=db.select("SELECT * FROM delivery_zones WHERE is_active"))
@@ -152,7 +194,13 @@ def addresses():
 @accounts.customer
 def cart():
     if request.method=="POST":
-        services.change_cart(current_user.id,request.form.get("action"),request.form)
+        data = request.form.copy()
+        for key in request.form:
+            if key.startswith("option_") and key[7:].isdigit():
+                for value in request.form.getlist(key):
+                    data.add("option_id", value)
+        services.change_cart(current_user.id,data.get("action"),data)
+        flash(gettext("Cart updated"))
         return redirect(url_for("store.cart"))
     return render_template("cart.html",quote=services.quote(current_user.id))
 
@@ -172,6 +220,7 @@ def checkout():
         approved = v.choice(request.form,"payment",("approve","decline"))=="approve"
         result = db.call("checkout",current_user.id,payload["version"],payload["address"],
                          payload["promo"],payload["token"],payload["total"],approved)
+        flash(gettext("Order placed successfully"))
         return redirect(url_for("store.order",order_id=result["order_id"]))
     if request.method=="POST":
         address = v.integer(request.form,"address_id")
@@ -195,5 +244,6 @@ def order(order_id):
     row = repo.order(order_id,current_user.id)
     if request.method=="POST":
         db.call("cancel_order",current_user.id,order_id)
+        flash(gettext("Order cancelled"))
         return redirect(url_for("store.order",order_id=order_id))
     return render_template("order.html",order=row)

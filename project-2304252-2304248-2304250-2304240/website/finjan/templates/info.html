@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block content %}
+{% set title = {'brew':'Brew guide','story':'Our story','faq':'FAQs','contact':'Contact us'}[info_page] %}
+<article class="spread">
+<div class="print"><img src="{{ image_url({'brew':'images/products/025.webp','story':'images/hero.webp','faq':'images/products/002.webp','contact':'images/products/017.webp'}[info_page]) }}" alt="" width="720" height="720"></div>
+<div><h1>{{ _(title) }}</h1>
+{% if info_page=='brew' %}
+<h2>{{ _('A V60 at home') }}</h2>
+<label class="field" for="cups">{{ _('How many cups?') }}</label>
+<input id="cups" type="range" min="1" max="4" step="1" value="1">
+<div class="cup-scale" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span></div>
+<ol class="recipe">
+<li>{{ _('Rinse the paper filter in the dripper with hot water. Discard the rinse water.') }}</li>
+<li>{{ _('Add') }} <strong id="grounds">15</strong> {{ _('g of medium-ground coffee. Level the bed.') }}</li>
+<li>{{ _('Pour') }} <strong id="bloom">45</strong> {{ _('g of hot water over the grounds. Wait 30 seconds.') }}</li>
+<li>{{ _('Pour slowly in circles until the scale reads') }} <strong id="water">250</strong> {{ _('g in total. Let it drain and serve.') }}</li>
+</ol><a class="primary" href="{{ url_for('store.catalog',category=5) }}#menu">{{ _('Choose your beans') }} {{ arrow() }}</a>
+{% elif info_page=='story' %}
+<h2>{{ _('A seat on the Corniche') }}</h2><p>{{ _('Pull up a chair. A spoon taps the rim of a cup, the shutters open, and the first sail of the morning slips past the citadel. That’s our favourite hour in Alexandria.') }}</p>
+<p>{{ _('We named our café Finjan after the little cup that gives us an excuse to stay a bit longer. At Bayt Al-Bun, the espresso we pour here and the house blend you take home start with the same beans.') }}</p>
+<a class="primary" href="{{ url_for('store.product',product_id=33) }}">{{ _('Try our house blend') }} {{ arrow() }}</a>
+{% elif info_page=='faq' %}
+<details open><summary>{{ _('Where do you deliver?') }}</summary><p>{{ _('Check the delivery time and fee for each active area in Alexandria.') }}</p>
+{% for zone in zones %}<div class="pair"><span>{{ label(zone) }}</span><span><bdi>{{ zone.min_minutes }}–{{ zone.max_minutes }}</bdi> {{ _('Minutes') }}</span><span><bdi>{{ zone.fee }}</bdi> {{ _('EGP') }}</span></div>{% else %}<p>{{ _('Delivery unavailable') }}</p>{% endfor %}</details>
+<details><summary>{{ _('Can I choose a milk alternative?') }}</summary><p>{{ _('Available milk choices and extra prices appear on each drink’s product page.') }}</p></details>
+<details><summary>{{ _('Which grind should I order?') }}</summary><p>{{ _('Choose whole beans for your own grinder, medium for a V60, or fine for espresso.') }}</p></details>
+<details><summary>{{ _('How do I use a discount?') }}</summary><p>{{ _('Enter a promotion code at checkout. Eligible discounts apply to the subtotal before delivery.') }}</p></details>
+<details><summary>{{ _('Will I be charged?') }}</summary><p>{{ _('Payment is simulated. Your cart and orders are stored in your account.') }}</p></details>
+<a class="primary" href="{{ url_for('store.info',page='contact') }}">{{ _('Ask a question') }} {{ arrow() }}</a>
+{% else %}
+<p>{{ _('Need help with a drink, an order or delivery in Alexandria?') }}</p>
+<form id="message" class="panel">
+<label class="field">{{ _('Topic') }}<select id="topic"><option>{{ _('Coffee') }}</option><option>{{ _('My order') }}</option><option>{{ _('Delivery') }}</option></select></label>
+<label class="field">{{ _('Your message') }}<textarea id="note" dir="auto" required maxlength="600" rows="4"></textarea></label>
+<p>{{ _('Demo only. Nothing is sent or saved.') }}</p><button class="primary">{{ _('Preview message') }}</button><output id="draft-message" dir="auto" aria-live="polite"></output>
+</form>
+{% endif %}
+</div></article>
+{% endblock %}

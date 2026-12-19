@@ -1,13 +1,23 @@
-{% extends 'base.html' %}{% block content %}<h1>{{ _(title) }}</h1>
-<h2>{{ _('Edit' if selected else 'Add') }}</h2><form method="post" enctype="multipart/form-data">{{ csrf() }}
+{% extends 'base.html' %}{% block content %}
+<div class="page-heading"><h1>{{ _(title) }}</h1>{% if selected %}<a class="secondary" href="{{ url_for('admin.manage',table=table) }}">{{ _('Add') }}</a>{% endif %}</div>
+<div class="management-layout">
+<section class="panel"><h2>{{ _('Edit' if selected else 'Add') }}</h2><form method="post" enctype="multipart/form-data">{{ csrf() }}
 {% if selected %}<input type="hidden" name="id" value="{{ selected[key] }}">{% endif %}
 {% for column,caption,kind,constraint in fields %}
-{% if kind=='bool' %}<label><input type="checkbox" name="{{ column }}" value="1" {% if selected.get(column) %}checked{% endif %}>{{ _(caption) }}</label><br>
-{% elif kind=='choice' %}<label>{{ _(caption) }} <select name="{{ column }}">{% for choice in constraint %}<option {% if selected.get(column)==choice %}selected{% endif %} value="{{ choice }}">{{ _(choice) }}</option>{% endfor %}</select></label><br>
-{% elif kind=='ref' %}{% set id,items=references[column] %}<label>{{ _(caption) }} <select name="{{ column }}" required>{% for row in items %}<option value="{{ row[id] }}" {% if selected.get(column)==row[id] %}selected{% endif %}>{{ label(row) if 'name_en' in row else row.get('name',row[id]) }} (#{{ row[id] }})</option>{% endfor %}</select></label><br>
+{% if kind=='bool' %}<label class="checkbox"><input type="checkbox" name="{{ column }}" value="1" {% if selected.get(column) %}checked{% endif %}>{{ _(caption) }}</label>
+{% elif kind=='choice' %}<label class="field">{{ _(caption) }} <select name="{{ column }}">{% for choice in constraint %}<option {% if selected.get(column)==choice %}selected{% endif %} value="{{ choice }}">{{ _(choice) }}</option>{% endfor %}</select></label>
+{% elif kind=='ref' %}{% set id,items=references[column] %}<label class="field">{{ _(caption) }} <select name="{{ column }}" required>{% for row in items %}<option value="{{ row[id] }}" {% if selected.get(column)==row[id] %}selected{% endif %}>{{ label(row) if 'name_en' in row else row.get('name',row[id]) }} (#{{ row[id] }})</option>{% endfor %}</select></label>
+{% elif column.startswith('description_') %}<label class="field">{{ _(caption) }}<textarea name="{{ column }}" dir="auto" rows="3" maxlength="{{ constraint }}" required>{{ selected.get(column,'') }}</textarea></label>
 {% else %}{{ field(column,caption,selected.get(column,''),'datetime-local' if kind=='datetime' else ('email' if kind=='email' else 'text')) }}{% endif %}
-{% endfor %}{% if table in ['products','categories'] %}<label>{{ _('Image') }} <input type="file" name="image" accept="image/png,image/jpeg,image/webp"></label>{% endif %}
-<button>{{ _('Save') }}</button></form>
-{% if selected %}<a href="{{ url_for('admin.manage',table=table) }}">{{ _('Add') }}</a>{% endif %}
-<ul>{% for row in rows %}<li><a href="{{ url_for('admin.manage',table=table,id=row[key]) }}">{{ row[key] }} · {{ label(row) if 'name_en' in row else (label(row,'label') if 'label_en' in row else row.get('name',row.get('code',''))) }}</a>
-{% if table=='product_variants' %}<a href="{{ url_for('admin.recipes',variant_id=row.variant_id) }}">{{ _('Recipes') }}</a>{% endif %}</li>{% endfor %}</ul>{% endblock %}
+{% endfor %}
+{% if table in ['products','categories'] %}
+{% if selected.get('image_path') %}<img class="management-photo" src="{{ image_url(selected.image_path) }}" alt="{{ _('Current image') }}" width="120" height="120">{% endif %}
+<label class="field">{{ _('Image') }} <input type="file" name="image" accept="image/png,image/jpeg,image/webp"></label>{% endif %}
+<button class="primary">{{ _('Save') }} {{ arrow() }}</button></form></section>
+<section class="records"><h2>{{ _('Existing records') }}</h2><div class="record-list">{% for row in rows %}
+<div class="management-record">
+{% if row.get('image_path') %}<img src="{{ image_url(row.image_path) }}" alt="" width="64" height="64" loading="lazy">{% endif %}
+<a href="{{ url_for('admin.manage',table=table,id=row[key]) }}"><small><bdi dir="ltr">#{{ row[key] }}</bdi></small> {{ label(row) if 'name_en' in row else (label(row,'label') if 'label_en' in row else row.get('name',row.get('code',''))) }}{% if 'is_active' in row %}<small class="badge">{{ _('Active' if row.is_active else 'Inactive') }}</small>{% endif %}</a>
+{% if table=='product_variants' %}<a class="text-link" href="{{ url_for('admin.recipes',variant_id=row.variant_id) }}">{{ _('Recipes') }}</a>{% endif %}</div>
+{% else %}<p>{{ _('No results') }}</p>{% endfor %}</div></section></div>
+{% endblock %}
