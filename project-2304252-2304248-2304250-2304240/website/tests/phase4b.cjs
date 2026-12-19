@@ -4,7 +4,7 @@ const fs = require('node:fs')
 const path = require('node:path')
 const axe = require('../instance/node_modules/axe-core')
 const origin = 'http://127.0.0.1:5001'
-const output = path.resolve(__dirname, '../docs/phase4b')
+const output = path.resolve(process.env.FINJAN_SCREENSHOTS || path.join(__dirname, '../docs/phase4b'))
 fs.mkdirSync(output, { recursive: true })
 
 async function scenario(browser, lang, width) {
@@ -129,6 +129,8 @@ async function scenario(browser, lang, width) {
     assert.equal(await page.locator('#results .item').count(), 0)
     await go('/?category=5&sort=price')
     assert.ok(await page.locator('#results .item').count() > 0)
+    await go('/?page=2&min=1&max=999&sort=price_desc')
+    assert.ok(await page.locator('#results .item').count() > 0)
     await go('/product/64')
     assert.match(await main().innerText(), ar ? /غير متوفر|غير متاح/ : /Unavailable/)
     for (const info of ['brew', 'story', 'faq', 'contact']) {
@@ -161,22 +163,29 @@ async function scenario(browser, lang, width) {
     const email = `phase4b-${label}-${Date.now()}@example.test`
     const password = 'BrowserDemoTest!2026'
     await go('/signup', true)
+    if (width === 1440) await screenshot('signup')
     for (const [key, value] of Object.entries({ email, password, first_name:'Browser', last_name:'Test', phone:'01000000000' }))
       await fill(key, value)
     await submit(form().locator('button'))
     assert.ok(page.url().endsWith('/login'))
+    await check(true)
     await fill('email', email)
     await fill('password', password)
     await submit(form().locator('button'))
-    await go('/profile')
+    await go('/profile', true)
     await fill('first_name', 'Updated Browser')
     await submit(form().locator('button'))
     assert.equal(await input('first_name').inputValue(), 'Updated Browser')
+    if (width === 1440) await screenshot('profile')
     await go('/addresses', true)
     await select('zone_id', 1)
     await fill('street', 'Test Street')
     await fill('building', '8')
     await submit(button('action','add'))
+    await fill('street', 'Updated Test Street')
+    await submit(button('action','edit'))
+    assert.equal(await input('street').inputValue(), 'Updated Test Street')
+    if (width === 1440) await screenshot('addresses')
     await go('/product/9', true)
     await radio('variant_id', 93)
     await radio('option_91', 912)
@@ -224,7 +233,7 @@ async function scenario(browser, lang, width) {
     assert.match(await page.locator('.summary').innerText(), /309.75/)
     assert.equal(await page.locator('.track li[aria-current=step]').count(), 1)
     if (width === 1440) await screenshot('order')
-    await go('/orders')
+    await go('/orders', true)
     assert.equal(await page.locator(`.record[href$="/orders/${order}"]`).count(), 1)
     if (width === 390) {
       await go('/orders/' + order)
@@ -233,11 +242,19 @@ async function scenario(browser, lang, width) {
     }
     await go('/cart')
     assert.equal(await page.locator('.cart-line').count(), 0)
-    await go('/password')
+    await go('/addresses')
+    await submit(button('action','delete'))
+    assert.equal(await main().locator('input[name=address_id]').count(), 0)
+    await go('/password', true)
     await fill('current_password', password)
     await fill('password', 'ChangedBrowserDemo!2026')
     await submit(form().locator('button'))
     assert.ok(page.url().endsWith('/login'))
+    await fill('email', email)
+    await fill('password', 'ChangedBrowserDemo!2026')
+    await submit(form().locator('button'))
+    await submit(page.locator('form[action$="/logout"] button'))
+    await go('/login')
 
     // Administrator uses seeded account and actual reports, no mock dashboard.
     await fill('email', 'admin@finjan.example')
@@ -255,18 +272,18 @@ async function scenario(browser, lang, width) {
     }
     await screenshot('admin')
     for (const table of ['products','categories','product_variants','option_groups','product_options','suppliers',
-      'inventory_items','promo_codes','delivery_zones']) await go('/admin/manage/' + table, table === 'products')
+      'inventory_items','promo_codes','delivery_zones']) await go('/admin/manage/' + table, true)
     if (width === 1440) {
       await go('/admin/manage/products?id=9', true)
       await screenshot('manage')
     }
-    await go('/admin/recipes/93')
+    await go('/admin/recipes/93', true)
     await go('/admin/inventory', true)
     if (width === 768) await screenshot('inventory')
-    await go('/admin/inventory/1/movements')
-    await go('/admin/procurement')
+    await go('/admin/inventory/1/movements', true)
+    await go('/admin/procurement', true)
     for (const kind of ['daily','monthly','customers','products','pending','promos'])
-      await go('/admin/reports?kind=' + kind + '&start=2026-07-01&end=2026-12-31', kind === 'daily')
+      await go('/admin/reports?kind=' + kind + '&start=2026-07-01&end=2026-12-31', true)
     if (width === 1440) await screenshot('report')
     await go('/admin/orders/' + order)
     if (width !== 390) {

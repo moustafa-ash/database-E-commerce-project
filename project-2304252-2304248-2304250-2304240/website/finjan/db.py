@@ -1,14 +1,20 @@
 """Native MySQL connection and transaction boundaries."""
-from contextlib import contextmanager
+
 import random
 import time
+from contextlib import contextmanager
 
 import pymysql
 from flask import current_app, g
 
 PROCEDURES = {
-    "checkout", "cancel_order", "update_order_status", "adjust_stock",
-    "create_reorder", "receive_supplier_order", "cancel_supplier_order",
+    "checkout",
+    "cancel_order",
+    "update_order_status",
+    "adjust_stock",
+    "create_reorder",
+    "receive_supplier_order",
+    "cancel_supplier_order",
 }
 
 
@@ -21,11 +27,17 @@ class Invalid(Exception):
 def connect():
     config = current_app.config
     return pymysql.connect(
-        host=config["MYSQL_HOST"], port=config["MYSQL_PORT"],
-        user=config["MYSQL_USER"], password=config["MYSQL_PASSWORD"],
-        database=config["MYSQL_DATABASE"], charset="utf8mb4",
-        autocommit=True, cursorclass=pymysql.cursors.DictCursor,
-        connect_timeout=5, read_timeout=30, write_timeout=30,
+        host=config["MYSQL_HOST"],
+        port=config["MYSQL_PORT"],
+        user=config["MYSQL_USER"],
+        password=config["MYSQL_PASSWORD"],
+        database=config["MYSQL_DATABASE"],
+        charset="utf8mb4",
+        autocommit=True,
+        cursorclass=pymysql.cursors.DictCursor,
+        connect_timeout=5,
+        read_timeout=30,
+        write_timeout=30,
         init_command="SET time_zone = '+00:00', SESSION transaction_isolation = 'READ-COMMITTED'",
     )
 
@@ -76,7 +88,9 @@ def call(name, *arguments):
     for attempt in range(3):
         try:
             with connect() as connection, connection.cursor() as cursor:
-                cursor.execute(f"CALL {name}({','.join(['%s'] * len(arguments))})", arguments)
+                cursor.execute(
+                    f"CALL {name}({','.join(['%s'] * len(arguments))})", arguments
+                )
                 result = cursor.fetchone() if cursor.description else None
                 while cursor.nextset():
                     if cursor.description:
