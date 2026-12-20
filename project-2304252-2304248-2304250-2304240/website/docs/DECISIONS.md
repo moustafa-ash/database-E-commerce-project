@@ -1,5 +1,7 @@
 # Decisions
 
+- Phase 6 completed the documented fresh native DDL smoke and seed builds on `finjan_test` only, with the authorized DBA restoring the original global setting and seven public test procedure EXECUTE privileges. The independent gate on the fresh schema passed with all development checksums preserved. The verified package is prepared for the private GitHub repository's `main` branch.
+
 - Phase 6 uses editable HTML/CSS printed by native Chrome, the DDL-derived SVG and physical data dictionary, Phase 4B/5 real purchase captures and 46 additional native bilingual screenshots. The group table preserves all four IDs with empty name, role and actual contribution placeholders. The README reproduces the scoped native account, test-only reset, Python and browser setup, review and report printing.
 
 - Phase 5 verifies the native installed project schema and runs the original smoke on empty disposable test fixtures, followed by independent reseeds for database, application and browser checks. Because the installed DDL matches the expected objects, this preserves the setup and restricted procedure grants without changing the server-wide trigger setting. The verification entry point enforces the coverage floor, compares development checksums across all 26 tables and verifies final test counts. Test image uploads are isolated from development uploads, and the test server is restricted to loopback.

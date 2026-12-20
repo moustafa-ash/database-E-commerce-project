@@ -2,7 +2,7 @@
 
 ## Phase 6 submission
 
-The submission-root academic report (editable HTML/CSS and PDF) and README now cover the original A1–A5, C1–C5 and D1–D3 requirements. See the [Phase 6 record](PHASE6_VERIFICATION.md) for the requirement-to-report/screen mapping, fresh-checkout reproduction evidence, actual verification status and any remaining blockers. Phase 6 added 46 native screenshots covering previously uncaptured account, administration and reporting pages in both languages.
+The submission-root academic report (editable HTML/CSS and PDF) and README cover the original A1–A5, C1–C5 and D1–D3 requirements. Phase 6 added 46 native screenshots covering previously uncaptured account, administration and reporting pages in both languages. The final fresh native DDL rebuild, smoke, seed and gate passed with 164 database tests, 58 application tests, 95.31% backend coverage and 478 browser checks. See the [Phase 6 record](PHASE6_VERIFICATION.md) for the requirement-to-report/screen mapping, full measured evidence, preservation checks and private submission destination.
 
 ## Phase 5 — final application verification
 

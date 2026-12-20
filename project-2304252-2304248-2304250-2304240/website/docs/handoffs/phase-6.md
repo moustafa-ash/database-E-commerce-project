@@ -1,22 +1,16 @@
-# Phase 6 continuation — final native build and private submission
+# Phase 6 final handoff — verified submission
 
-Execute **Phase 6 only**. Work within `D:\Database lab\Project-2304252-2304248-2304250-2304240`, submission folder `project-2304252-2304248-2304250-2304240`. Read AGENTS.md, the original DB Project Fall2026.pdf, MASTER_PLAN.md, PROJECT_STATUS.md, DECISIONS.md, REQUIREMENTS_MATRIX.md, handoffs/phase-5.md and PHASE6_VERIFICATION.md.
+Phase 6 acceptance completed 2026-12-20 in the isolated project checkout. The submission folder is `project-2304252-2304248-2304250-2304240` and the private repository is [GitHub](https://github.com/moustafa-ash/project-2304252-2304248-2304250-2304240), with final submission on `main`.
 
-The English academic report, editable HTML/CSS, README, embedded earlier bilingual screenshots and 46 new native bilingual captures are prepared. The physical schema and application code are the previously verified Phase 5 implementation. Names, roles and contributions for the four known student IDs remain editable placeholders as agreed. Do not invent them. The current Phase 6 status and actual command results are in PHASE6_VERIFICATION.md.
+- Academic report: English 71-page PDF, editable HTML/CSS, ERD Mermaid/SVG/PNG and real bilingual screenshots including 46 additional native Phase 6 captures.
+- README: Windows-first native MySQL setup, scoped accounts, guarded test build, demo workflow, full gate and report regeneration.
+- Fresh DDL acceptance: two test-only clean builds passed (original SQL smoke and 150-order/64-product/eight-category demo seed). The DBA restored the original global trigger setting 0 and seven test procedure grants. Both runtime identities and expected schema object names matched.
+- Final gate exit 0 on fresh native MySQL 8.4.11: 164 database tests (32.56s), 58 application tests (27.26s), 95.31% backend statement coverage, 478 browser screen/interaction checks across six English/Arabic desktop/tablet/mobile cases, included axe checks clean. Both schemas stayed within project scope; all 26 development table checksums matched the saved pre-DDL baseline. Test seed restored and test server stopped.
 
-## Remaining acceptance work
+The full evidence and commands, academic requirement traceability, and preservation checks are in [PHASE6_VERIFICATION.md](../PHASE6_VERIFICATION.md). The original approved application, SQL schema and demo DML are unchanged by the submission work.
 
-1. Inspect Git and the native MySQL84 service/version, saved `finjan-setup` identity, scoped grants, runtime accounts, actual schema objects and original global trigger setting. The user started the stopped service in Phase 6. The last verified original setting is 0. The setup account has no global setting privilege. Have the authorized DBA (existing native DBeaver administrator connection) temporarily execute `SET GLOBAL log_bin_trust_function_creators=1;` after recording the original value. Check it through the saved setup path.
-2. In an isolated fresh checkout within the project directory, follow the README. A previous isolated checkout is available under ignored `.phase6-fresh/`; it installed the pinned Python and Node dependencies and generated its ignored private grants using the authorized local runtime configuration. Use current committed source in the fresh checkout. Record checksums of every development table before rebuilding. Verify credentials and schema ownership. With the temporary DBA setting active, run:
+The only academic content awaiting the group is the names, roles and actual contributions for student IDs 2304252, 2304248, 2304250 and 2304240. Their fields are explicit editable placeholders in the report. Fill them with confirmed information and regenerate the PDF using the README before the final course hand-in.
 
-   ```powershell
-   & .\website\scripts\rebuild-db.ps1 -Database finjan_test -Reset -Smoke
-   & .\website\scripts\rebuild-db.ps1 -Database finjan_test -Reset -Seed
-   ```
+## Optional next-chat prompt
 
-   Never drop or reset `finjan` for verification. Reapply the generated private `website/instance/runtime-grants.sql` with the authorized DBA, because dropping procedures removes direct grants. Restore the original global value 0 after the builds, including on errors. Check both runtime identities, seven public procedure grants and independent development table checksums.
-3. With packages installed in the isolated checkout, set NODE_PATH to the checkout's `website/instance/node_modules` and run `website/.venv/Scripts/python.exe website/scripts/verify.py`. Record actual exit codes and SQL/application/browser counts, coverage and final schema/data/grant settings. This must follow the actual fresh DDL build. Preserve the known development data and fresh test seed.
-4. Update the Phase 6 report's verification status and measured results, print PDF again with the README command, inspect every rendered page, validate from the fresh checkout and update status, decisions, traceability and actual verification documentation. Check staged package and history for private values and excluded paths; commit logically.
-5. The requested new repository [moustafa-ash/project-2304252-2304248-2304250-2304240](https://github.com/moustafa-ash/project-2304252-2304248-2304250-2304240) already exists and was independently verified as private and empty. Local origin is configured. Publish the final verified commit only after fresh acceptance, then independently confirm private visibility, required submission folder and uploaded commit/paths. Do not publish the private .env, runtime grants, local uploads, or unrelated files and databases.
-
-Provide the final result, private repository link, commit hash, report and README links, actual tests, placeholders and any isolated verification caveats. Stop after Phase 6.
+> Review the already completed Finjan Phase 6 private submission. Read AGENTS.md, the original assignment PDF, PROJECT_STATUS.md, REQUIREMENTS_MATRIX.md, PHASE6_VERIFICATION.md and this handoff. Verify the private repository main commit and report against the academic requirements. If I provide the four names, roles and contributions, update only those confirmed fields, regenerate and inspect the PDF, and commit and push the corrected report privately. Preserve the development database and the existing verified application.
