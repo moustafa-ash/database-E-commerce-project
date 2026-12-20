@@ -118,3 +118,20 @@ The final gate verified the DDL object names, seven public procedure grants and 
 The final report was regenerated using the documented Chrome print command from the isolated checkout, exit 0. It contains 71 pages and all 82 local image references resolved. Every final PDF page was rendered and raster-compared against the previously visually inspected 71-page report. Only page 31 (the updated verification status and results) changed; that page was also visually inspected at full resolution.
 
 **Private GitHub submission:** the explicitly requested repository was created in the authenticated account and independently verified as private with push permissions. The final verified package is committed for submission on `main` in [moustafa-ash/project-2304252-2304248-2304250-2304240](https://github.com/moustafa-ash/project-2304252-2304248-2304250-2304240). The pre-submission history audit checked 447 distinct Git blobs and found zero current private environment values or recognized token/private-key signatures. The candidate paths and final contents are also checked against the local environment and exclusion list before upload.
+
+## Post-submission coverage extension (2026-12-20)
+
+At the group's request, eight focused tests in `tests/application/test_backend_edges.py` exercise the 42 previously uncovered backend statements. The cases verify configuration and session guards, email validation, bilingual information and language navigation, missing-product handling, extra procedure result-set drainage, supported/unsupported upload formats and cleanup on failed writes, draft activation and immutable parents, threshold and promotion edit paths, invalid delivery zones, duplicate/oversized cart options, insufficient stock and stale configurations. Native cases use the restricted disposable schema; the isolated procedure and error tests use controlled test doubles to assert those interfaces. The application code and SQL were unchanged.
+
+The focused suite passed 8/8 in 6.80 s. The same full native verification command used for Phase 6 then exited 0 after the additional tests:
+
+| Check | Expanded suite result |
+|---|---|
+| Native SQL smoke | Passed |
+| Database tests | 164 passed in 28.30 s |
+| Application tests | 66 passed in 28.75 s |
+| Python statement coverage | 896/896 executed, 0 missed, **100.00%** |
+| Browser checks | Six scenarios, 478 checks, included axe spot checks clean |
+| Dependency/source checks | pip check, Ruff lint, 16 formatted files and Node syntax passed |
+
+All eight backend modules reported 100% statement coverage. This is statement coverage, with branch and input-combination coverage remaining distinct measurements. The gate retained its documented 85% minimum, verified the unchanged development checksums, restored the clean test seed and confirmed the original global trigger setting of 0. The report's page 31 was updated to distinguish the original fresh-build acceptance from the expanded suite. Native Chrome regenerated the 71-page PDF, all 82 referenced images resolved, and raster comparison found changes only on page 31, which was visually inspected.

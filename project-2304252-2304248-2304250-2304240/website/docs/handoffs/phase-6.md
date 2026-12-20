@@ -9,6 +9,8 @@ Phase 6 acceptance completed 2026-12-20 in the isolated project checkout. The su
 
 The full evidence and commands, academic requirement traceability, and preservation checks are in [PHASE6_VERIFICATION.md](../PHASE6_VERIFICATION.md). The original approved application, SQL schema and demo DML are unchanged by the submission work.
 
+The post-submission coverage extension adds eight focused tests. The complete gate passed 164 database tests, 66 application tests and 478 browser checks with 100.00% Python statement coverage (896 statements, zero missed). The updated report retains the original fresh-build results and records this expanded suite.
+
 The only academic content awaiting the group is the names, roles and actual contributions for student IDs 2304252, 2304248, 2304250 and 2304240. Their fields are explicit editable placeholders in the report. Fill them with confirmed information and regenerate the PDF using the README before the final course hand-in.
 
 ## Optional next-chat prompt
